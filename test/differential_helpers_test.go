@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/domain"
-	"github.com/haukened/gone/v3/internal/envelope"
+	"github.com/andreyvit/secretsharing/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/envelope"
 )
 
 // verdict is one implementation's answer to a differential case: the value
@@ -30,15 +30,14 @@ func (v verdict) String() string {
 
 // diffReq is a differential request to the interop bridge.
 type diffReq struct {
-	Op         string `json:"op"`
-	Version    uint8  `json:"version,omitempty"`
-	Key        string `json:"key,omitempty"`
-	Fragment   string `json:"fragment,omitempty"`
-	Passphrase string `json:"passphrase,omitempty"`
-	Message    string `json:"message,omitempty"`
-	Private    string `json:"private,omitempty"`
-	Nonce      []byte `json:"nonce,omitempty"`
-	Body       []byte `json:"body,omitempty"`
+	Op       string `json:"op"`
+	Version  uint8  `json:"version,omitempty"`
+	Key      string `json:"key,omitempty"`
+	Fragment string `json:"fragment,omitempty"`
+	Message  string `json:"message,omitempty"`
+	Private  string `json:"private,omitempty"`
+	Nonce    []byte `json:"nonce,omitempty"`
+	Body     []byte `json:"body,omitempty"`
 }
 
 // diffReply is the union of the bridge replies the differential ops return.
@@ -95,8 +94,6 @@ var goSentinels = []struct {
 	{envelope.ErrTooManyFiles, "count"},
 	{envelope.ErrInvalidFragment, "invalid_fragment"},
 	{domain.ErrInvalidVersion, "unsupported_version"},
-	{envelope.ErrMalformed, "malformed"},
-	{envelope.ErrInvalidPassphrase, "invalid_passphrase"},
 	{envelope.ErrDecrypt, "decrypt"},
 	{envelope.ErrInvalidKey, "invalid_key"},
 }

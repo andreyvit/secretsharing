@@ -33,10 +33,6 @@
       fileSection: byId('file-section'),
       fileList: byId('file-output-list'),
       downloadAll: byId('download-all'),
-      passField: byId('open-pass-field'),
-      pass: byId('open-passphrase'),
-      passToggle: byId('open-pass-toggle'),
-      passWarn: byId('open-pass-warn'),
       openHint: byId('open-hint'),
       steps: {
         waiting: byId('step-waiting'),
@@ -51,7 +47,7 @@
   const dom = lookupDom();
   const state = { plaintext: null, files: [], urls: [], pending: 0, busy: false, locked: false, revealed: false };
   state.openLabel = window.goneI18n.snapshot(dom.openLabel);
-  const ctx = { util: window.goneUtil, i18n: window.goneI18n, icons: window.goneIcons, byId: byId, dom: dom, state: state, pass: null };
+  const ctx = { util: window.goneUtil, i18n: window.goneI18n, icons: window.goneIcons, byId: byId, dom: dom, state: state };
 
   // setStatus shows a status message key, or clears the status when key is
   // empty.
@@ -62,8 +58,7 @@
   }
 
   function syncOpen() {
-    const missing = ctx.pass ? ctx.pass.missing() : false;
-    if (dom.open) dom.open.setAttribute('aria-disabled', String(state.busy || state.locked || missing));
+    if (dom.open) dom.open.setAttribute('aria-disabled', String(state.busy || state.locked));
   }
 
   ctx.setStatus = setStatus;

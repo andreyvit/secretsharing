@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/domain"
-	"github.com/haukened/gone/v3/internal/envelope"
-	"github.com/haukened/gone/v3/internal/httpx"
+	"github.com/andreyvit/secretsharing/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/envelope"
+	"github.com/andreyvit/secretsharing/internal/httpx"
 )
 
 // headerVector is one server_headers.json case.

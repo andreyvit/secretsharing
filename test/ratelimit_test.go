@@ -13,13 +13,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/app"
-	"github.com/haukened/gone/v3/internal/config"
-	"github.com/haukened/gone/v3/internal/httpx"
-	"github.com/haukened/gone/v3/internal/ratelimit"
-	"github.com/haukened/gone/v3/internal/store"
-	"github.com/haukened/gone/v3/internal/store/filesystem"
-	"github.com/haukened/gone/v3/internal/store/sqlite"
+	"github.com/andreyvit/secretsharing/internal/app"
+	"github.com/andreyvit/secretsharing/internal/config"
+	"github.com/andreyvit/secretsharing/internal/httpx"
+	"github.com/andreyvit/secretsharing/internal/ratelimit"
+	"github.com/andreyvit/secretsharing/internal/store"
+	"github.com/andreyvit/secretsharing/internal/store/filesystem"
+	"github.com/andreyvit/secretsharing/internal/store/sqlite"
 )
 
 // fakeClock is a manually advanced clock shared by the limiters under test.
@@ -95,7 +95,6 @@ func newHandler(t *testing.T, clk *fakeClock, lim limits) http.Handler {
 	t.Helper()
 	cfg := config.DefaultAppConfig
 	h := httpx.New(newService(t, &cfg), cfg.MaxBytes, nil)
-	h.MinTTL, h.MaxTTL = cfg.MinTTL, cfg.MaxTTL
 	h.TrustedProxies = lim.trusted
 	if lim.create.Enabled() {
 		h.CreateLimiter = ratelimit.New(lim.create, lim.burst, ratelimit.WithClock(clk.now))
@@ -144,8 +143,6 @@ func newServiceAt(t *testing.T, cfg *config.Config, dir string) *app.Service {
 		Store:      store.New(idx, blobs, realClock{}, cfg.InlineMaxBytes),
 		Clock:      realClock{},
 		MaxBytes:   cfg.MaxBytes,
-		MinTTL:     cfg.MinTTL,
-		MaxTTL:     cfg.MaxTTL,
 		ClaimLease: cfg.ClaimLease,
 	}
 }
@@ -201,7 +198,7 @@ func createReq(t *testing.T, base, xff string) *http.Request {
 	req.Header.Set("Content-Type", "application/octet-stream")
 	req.Header.Set("X-Gone-Version", "1")
 	req.Header.Set("X-Gone-Nonce", "AAAAAAAAAAAAAAAA")
-	req.Header.Set("X-Gone-TTL", "10m")
+	req.Header.Set("X-Gone-TTL", "168h")
 	if xff != "" {
 		req.Header.Set("X-Forwarded-For", xff)
 	}

@@ -15,7 +15,7 @@
   height: 4rem;
   margin: var(--space-2) 0 1.25rem;
   background: var(--color-ink);
-  mask: url("../img/gone-g-64.svg") center / contain no-repeat;
+  mask: url("../img/favicon.svg") center / contain no-repeat;
   opacity: 0.92;
 }
 

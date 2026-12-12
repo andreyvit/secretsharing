@@ -4,21 +4,11 @@ const { reset, load, h, captureConsole, waitFor } = require('./harness');
 const { FakeXHR } = require('./fakes');
 
 const MODULES = ['util', 'crypto', 'fileMeta', 'envelope', 'icons', 'submitFiles', 'submitMeter', 'submitUpload', 'submitResult'];
-const KDF_WAIT = 15000;
-const PASS_MODULES = [...MODULES, 'wordlist', 'passgen', 'submitPassphrase'];
 
 function optionalNode(skip, id, node) {
   return skip.has(id) ? [] : [node];
 }
 
-function passFields() {
-  return [h('details', { id: 'pass-disclosure', open: false }, [
-    h('input', { id: 'passphrase', type: 'password', value: '' }),
-    h('button', { id: 'pass-toggle' }, [h('span', { textContent: 'Show' })]),
-    h('button', { id: 'pass-generate' }),
-    h('span', { id: 'pass-strength' })
-  ])];
-}
 
 function formChildren(skip, opts, label) {
   return [
@@ -26,7 +16,6 @@ function formChildren(skip, opts, label) {
     ...optionalNode(skip, 'drop-zone', h('div', { id: 'drop-zone' }, optionalNode(skip, 'secret-files', h('input', { id: 'secret-files' })))),
     ...optionalNode(skip, 'file-list', h('ul', { id: 'file-list', hidden: true })),
     ...sizeControls(skip),
-    ...(opts.pass ? passFields() : []),
     ...optionalNode(skip, 'button', h('button', { type: 'submit' }, label)),
     ...optionalNode(skip, 'submit-hint', h('span', { id: 'submit-hint' })),
     ...optionalNode(skip, 'upload-progress', h('progress', { id: 'upload-progress', hidden: true })),
@@ -55,7 +44,6 @@ function resultView() {
       h('button', { id: 'copy-manage' }, [h('span', { textContent: 'Copy manage link' })]),
       h('span', { id: 'manage-copy-status' })
     ]),
-    h('p', { id: 'result-pass-note', hidden: true })
   ]);
 }
 
@@ -90,7 +78,6 @@ function boot(t, opts) {
 
 const submit = (b) => b.$('create-secret').dispatch('submit');
 const type = (b, text) => { b.$('secret').value = text; b.$('secret').dispatch('input'); };
-const typePass = (b, text) => { b.$('passphrase').value = text; b.$('passphrase').dispatch('input'); };
 const addFiles = (b, files) => { b.$('secret-files').files = files; b.$('secret-files').dispatch('change'); };
 
-module.exports = { MODULES, KDF_WAIT, PASS_MODULES, boot, submit, type, typePass, addFiles, reset, load, waitFor };
+module.exports = { MODULES, boot, submit, type, addFiles, reset, load, waitFor };

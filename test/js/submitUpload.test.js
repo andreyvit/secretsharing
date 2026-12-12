@@ -67,7 +67,7 @@ test('upload posts ciphertext with headers and reports progress', async (t) => {
     x.upload.onprogress({ lengthComputable: true, loaded: 20, total: 40 });
     x.respond(201, { id: ID, expires_at: 'soon' });
   };
-  const json = await up.upload(enc, '3600', (l, tot) => progress.push([l, tot]));
+  const json = await up.upload(enc, (l, tot) => progress.push([l, tot]));
   assert.deepEqual(json, { id: ID, expires_at: 'soon' });
   const x = FakeXHR.instances[0];
   assert.equal(x.method, 'POST');
@@ -75,7 +75,7 @@ test('upload posts ciphertext with headers and reports progress', async (t) => {
   assert.equal(x.body, enc.ciphertext);
   assert.deepEqual(x.headers, {
     'X-Gone-Version': '1', 'X-Gone-Nonce': gc.b64urlEncode(enc.nonce),
-    'X-Gone-TTL': '3600', 'Content-Type': 'application/octet-stream'
+    'X-Gone-TTL': '168h', 'Content-Type': 'application/octet-stream'
   });
   assert.deepEqual(progress, [[0, 40], [20, 40]]);
   assert.ok(logs.log.some((l) => l.includes('upload: ')));
@@ -90,7 +90,7 @@ test('upload accepts 200 and rejects bad statuses or bodies', async (t) => {
     [201, { id: 'a'.repeat(31) }, 'js.upload.badId'],
     [201, { id: 5 }, 'js.upload.badId'],
     [400, {}, 'js.upload.rejected'],
-    [403, {}, 'js.upload.passRequired'],
+    [403, {}, 'js.upload.server'],
     [413, undefined, 'js.upload.tooLarge'],
     [429, undefined, 'js.common.tooMany'],
     [503, undefined, 'js.common.busy'],
@@ -102,7 +102,7 @@ test('upload accepts 200 and rejects bad statuses or bodies', async (t) => {
     await t.test(String(status) + ' ' + JSON.stringify(body), async (st) => {
       const { up, logs } = setup(st);
       FakeXHR.onSend = (x) => x.respond(status, body);
-      const p = up.upload(enc, '60', () => {});
+      const p = up.upload(enc, () => {});
       if (err) {
         await assert.rejects(p, { message: err });
         if (status >= 400) assert.match(logs.error[0], new RegExp('server error ' + status));
@@ -117,10 +117,10 @@ test('upload rejects malformed JSON and transport failures', async (t) => {
   const enc = { nonce: new Uint8Array(12), ciphertext: new Uint8Array(1) };
   const { up } = setup(t);
   FakeXHR.onSend = (x) => { x.status = 201; x.responseText = '{oops'; x.onload(); };
-  await assert.rejects(up.upload(enc, '60', () => {}), (e) => e.message === 'js.upload.server');
+  await assert.rejects(up.upload(enc, () => {}), (e) => e.message === 'js.upload.server');
   for (const [hook, msg] of [['onerror', 'network error'], ['onabort', 'upload aborted'], ['ontimeout', 'upload timed out']]) {
     FakeXHR.onSend = (x) => x[hook]();
-    await assert.rejects(up.upload(enc, '60', () => {}), { message: msg });
+    await assert.rejects(up.upload(enc, () => {}), { message: msg });
   }
 });
 
@@ -157,7 +157,6 @@ test('buildShareURL rejects a malformed server id instead of building a link', (
   const bad = ['', 'abc', 'A'.repeat(32), 'g'.repeat(32), 'a'.repeat(31), 'a'.repeat(33), '../x' + 'a'.repeat(30),
     'a'.repeat(32) + '\n', 'a'.repeat(32) + '?x', undefined, null, 5, {}];
   for (const id of bad) assert.equal(up.buildShareURL(id, key), '', String(id));
-  assert.equal(up.buildShareURL('a'.repeat(32), key, 2).startsWith('https://gone.test/secret/' + 'a'.repeat(32) + '#v2:'), true);
 });
 
 test('buildManageURL puts the token only in the fragment and rejects bad input', (t) => {

@@ -19,10 +19,10 @@ function api() {
 test('create posts the TTL and validates the response', async () => {
   const a = api();
   const calls = installFetch([json(201, { id: ID, expires_at: '2026-01-01T00:00:00Z', manage_token: TOKEN, fill_token: FILL })]);
-  const got = await a.create('30m');
+  const got = await a.create();
   assert.equal(calls[0].url, 'https://gone.test/api/request');
   assert.equal(calls[0].init.method, 'POST');
-  assert.equal(calls[0].init.headers['X-Gone-TTL'], '30m');
+  assert.equal(calls[0].init.headers['X-Gone-TTL'], '168h');
   assert.equal(calls[0].init.redirect, 'error');
   assert.deepEqual([got.id, got.manageToken, got.fillToken], [ID, TOKEN, FILL]);
   assert.equal(got.expiresAt.toISOString(), '2026-01-01T00:00:00.000Z');
@@ -45,7 +45,7 @@ test('create rejects bad responses', async () => {
   ];
   installFetch(bad);
   const results = [];
-  for (let i = 0; i < bad.length; i++) results.push(await a.create('1h').catch((e) => e));
+  for (let i = 0; i < bad.length; i++) results.push(await a.create().catch((e) => e));
   results.forEach((e) => assert.ok(a.isRequestError(e)));
   assert.equal(results[6].retryable, false);
   assert.equal(results[7].retryAfter, 7);

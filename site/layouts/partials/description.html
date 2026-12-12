@@ -1,6 +1,0 @@
-{{- /* A page's description: its front matter, else (the docs) the first
-       paragraph after its title, cut to a sentence or so. */ -}}
-{{- with .Description }}{{ return . }}{{ end -}}
-{{- $first := .Summary -}}
-{{- with findRE `(?s)<p(?: class="doc-lead")?>.*?</p>` (partial "split-title.html" .).body 1 }}{{ $first = index . 0 }}{{ end -}}
-{{- return ($first | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace | truncate 140) -}}

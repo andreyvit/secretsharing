@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
 var testKey = bytes.Repeat([]byte{0xab}, domain.KeySize)
@@ -16,7 +16,7 @@ var testKey = bytes.Repeat([]byte{0xab}, domain.KeySize)
 // Parameters:
 //   - t: the test handle.
 func TestNewFragmentAcceptedVersions(t *testing.T) {
-	cases := []uint8{1, 2}
+	cases := []uint8{1}
 	for _, version := range cases {
 		checkNewFragmentVersion(t, version)
 	}

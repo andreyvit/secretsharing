@@ -60,7 +60,7 @@ test('waiting shows the facts and the saved link, then polls', async (t) => {
   assert.equal(b.$('waiting-label').textContent, 'DB');
   assert.equal(b.$('waiting-link').value, b.entry.replyLink);
   assert.equal(b.calls[0].init.headers['X-Gone-Manage'], TOKEN);
-  assert.equal(document.title, 'Gone · Waiting for a reply');
+  assert.equal(document.title, 'Secret Sharing · Waiting for a reply');
   await flush();
   b.$('check-again').click();
   await waitFor(() => /Still waiting as of/.test(b.$('waiting-status').textContent));

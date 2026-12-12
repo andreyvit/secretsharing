@@ -52,7 +52,6 @@
     else els.primaryBtn.removeAttribute('aria-busy');
     els.textarea.readOnly = busy;
     if (ctx.fileInput) ctx.fileInput.disabled = busy;
-    if (state.passphrase) state.passphrase.setBusy(busy);
     if (!busy) {
       window.goneI18n.restore(els.primaryLabel, ctx.idleLabel);
       if (els.uploadProgress) els.uploadProgress.hidden = true;

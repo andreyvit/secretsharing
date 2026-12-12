@@ -7,15 +7,12 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
-	"time"
 
-	"github.com/haukened/gone/v3/internal/config"
-	"github.com/haukened/gone/v3/internal/domain"
-	"github.com/haukened/gone/v3/internal/httpx"
-	"github.com/haukened/gone/v3/internal/store/sqlite"
-	wembed "github.com/haukened/gone/v3/web"
+	"github.com/andreyvit/secretsharing/internal/config"
+	"github.com/andreyvit/secretsharing/internal/httpx"
+	"github.com/andreyvit/secretsharing/internal/store/sqlite"
+	wembed "github.com/andreyvit/secretsharing/web"
 )
 
 // TestBuildHandler_IndexRoute exercises basic route wiring for index template.
@@ -34,7 +31,7 @@ func TestBuildHandler_IndexRoute(t *testing.T) {
 		t.Fatalf("mkdir blobs: %v", err)
 	}
 
-	cfg := &config.Config{MaxBytes: 2048, MinTTL: time.Minute, MaxTTL: 2 * time.Minute, TTLOptions: []domain.TTLOption{{Duration: time.Minute, Label: "1m"}}}
+	cfg := &config.Config{MaxBytes: 2048}
 	svc := buildService(idx, stubBlobStorage{}, cfg, realClock{})
 	h := buildHandler(cfg, svc, db, blobDir, minimalTemplates(), wembed.Assets).Router()
 	rr := httptest.NewRecorder()
@@ -44,25 +41,6 @@ func TestBuildHandler_IndexRoute(t *testing.T) {
 	}
 	if rr.Body.Len() == 0 {
 		t.Fatalf("expected body content")
-	}
-}
-
-func TestBuildHandler_Policy(t *testing.T) {
-	db := openTestDB(t, filepath.Join(t.TempDir(), "gone.db"))
-	idx, err := sqlite.New(db)
-	if err != nil {
-		t.Fatalf("sqlite init: %v", err)
-	}
-	cfg := &config.Config{MaxBytes: 2048, MinTTL: time.Minute, MaxTTL: 2 * time.Minute, RequirePassphrase: true, MaxFiles: 2}
-	svc := buildService(idx, stubBlobStorage{}, cfg, realClock{})
-	if !svc.RequirePassphrase {
-		t.Fatalf("service RequirePassphrase not set")
-	}
-	h := buildHandler(cfg, svc, db, t.TempDir(), minimalTemplates(), wembed.Assets).Router()
-	rr := httptest.NewRecorder()
-	h.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "/api/policy", nil))
-	if want := `{"passphrase_required":true,"max_files":2,"sign_in_required":false}`; strings.TrimSpace(rr.Body.String()) != want {
-		t.Fatalf("policy body = %q, want %q", rr.Body.String(), want)
 	}
 }
 

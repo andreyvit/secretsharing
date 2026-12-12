@@ -12,8 +12,8 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"github.com/haukened/gone/v3/internal/app"
-	"github.com/haukened/gone/v3/internal/store"
+	"github.com/andreyvit/secretsharing/internal/app"
+	"github.com/andreyvit/secretsharing/internal/store"
 )
 
 // storeTestManageHash is the manage hash used for every saved secret.

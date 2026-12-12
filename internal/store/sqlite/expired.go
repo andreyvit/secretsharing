@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/sqlrows"
-	"github.com/haukened/gone/v3/internal/store"
+	"github.com/andreyvit/secretsharing/internal/sqlrows"
+	"github.com/andreyvit/secretsharing/internal/store"
 )
 
 // DeleteExpired deletes secrets whose TTL has elapsed (expires_at <= t) or

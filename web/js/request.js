@@ -50,10 +50,6 @@
     if (hint) i18n.set(byId('request-hint'), hint);
   }
 
-  function selectedTTL() {
-    const ttl = form.elements.namedItem('ttl');
-    return ttl ? ttl.value : '';
-  }
 
   function replyLink(id, publicKey, fill) {
     return `${location.origin}/reply/${id}#${v3.replyFragment(publicKey, fill)}`;
@@ -81,7 +77,7 @@
   async function createRequest() {
     const label = byId('request-label').value.trim().slice(0, 80);
     const keys = await v3.generateKeyPair();
-    const made = await api.create(selectedTTL());
+    const made = await api.create();
     const entry = {
       id: made.id, label: label, createdAt: Date.now(), expiresAt: made.expiresAt.getTime(),
       manageToken: made.manageToken, replyLink: replyLink(made.id, keys.publicKey, made.fillToken),

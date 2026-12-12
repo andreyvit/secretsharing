@@ -3,9 +3,7 @@
 // limits, security headers, streaming semantics, and error translation.
 // Handlers are split across files by route: secrets (create.go, consume.go,
 // manage.go), secret requests (request*.go), pages (index.go, secret.go,
-// about.go, render.go), health probes (health.go), the operator policy
-// (policy.go), branding assets (brand.go), sign-in for creating
-// (signin.go), and shared error mapping,
+// about.go, render.go), health probes (health.go), branding,
 // middleware and rate limiting (errors.go, middleware.go, ratelimit.go).
 package httpx
 
@@ -17,12 +15,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/app"
-	"github.com/haukened/gone/v3/internal/auth"
-	"github.com/haukened/gone/v3/internal/brand"
-	"github.com/haukened/gone/v3/internal/domain"
-	"github.com/haukened/gone/v3/internal/envelope"
-	"github.com/haukened/gone/v3/internal/i18n"
+	"github.com/andreyvit/secretsharing/internal/app"
+	"github.com/andreyvit/secretsharing/internal/brand"
+	"github.com/andreyvit/secretsharing/internal/i18n"
 )
 
 // ServicePort abstracts the subset of app.Service used by the HTTP layer.
@@ -51,14 +46,8 @@ type Handler struct {
 	Requests          RequestPort                 // optional secret-request service; nil serves 404
 	ErrorTmpl         IndexRenderer               // optional renderer for generic error pages (404, 500, etc.)
 	Assets            http.FileSystem             // static assets filesystem (optional)
-	MinTTL            time.Duration               // lower TTL bound (from config)
-	MaxTTL            time.Duration               // upper TTL bound (from config)
-	TTLOptions        []domain.TTLOption          // explicit configured TTL options
 	I18n              *i18n.Bundle                // optional catalogs; nil renders every page in English
-	RequirePassphrase bool                        // reject v1 secrets (operator policy; replies exempt)
-	MaxFiles          int                         // files per secret offered to clients (advisory; 0 = off)
 	Brand             *brand.Brand                // optional operator branding; nil means none
-	Auth              *auth.Gate                  // sign-in for creating (GONE_AUTH); nil means off
 
 	CreateLimiter  RateLimiter    // optional limiter for POST /api/secret (nil disables)
 	ReadLimiter    RateLimiter    // optional limiter for /api/secret/{id}[/status|/revoke] (nil disables)
@@ -66,13 +55,12 @@ type Handler struct {
 	Metrics        Metrics        // optional counter sink for rate-limit rejections
 }
 
-// New returns a configured Handler. MaxFiles starts at the envelope's limit
-// (no file policy); set it after New to change it.
+// New returns a configured Handler.
 // svc: application service port implementation.
 // maxBody: maximum allowed request body size (0 disables extra check).
 // readiness: optional probe function for /readyz (nil => always ready).
 func New(svc ServicePort, maxBody int64, readiness func(context.Context) error) *Handler {
-	return &Handler{Service: svc, MaxBody: maxBody, Readiness: readiness, MaxFiles: envelope.MaxFiles}
+	return &Handler{Service: svc, MaxBody: maxBody, Readiness: readiness}
 }
 
 // Router constructs and returns an http.Handler with all routes mounted and
@@ -88,11 +76,10 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("/request", h.handleRequestPage)
 	mux.HandleFunc("/request/", h.handleRequestPage) // expect /request/{id}
 	mux.HandleFunc("/reply/", h.handleReplyPage)     // expect /reply/{id}
-	mux.HandleFunc("/api/secret", h.limit(h.CreateLimiter, scopeCreate, &xffWarn, h.requireSignIn(h.handleCreateSecret)))
+	mux.HandleFunc("/api/secret", h.limit(h.CreateLimiter, scopeCreate, &xffWarn, h.handleCreateSecret))
 	mux.HandleFunc("/api/secret/", h.limit(h.ReadLimiter, scopeRead, &xffWarn, h.handleConsumeSecret)) // /api/secret/{id}[/status|/revoke]
-	mux.HandleFunc("/api/request", h.limit(h.CreateLimiter, scopeCreate, &xffWarn, h.requireSignIn(h.handleCreateRequest)))
+	mux.HandleFunc("/api/request", h.limit(h.CreateLimiter, scopeCreate, &xffWarn, h.handleCreateRequest))
 	mux.HandleFunc("/api/request/", h.limitBy(h.requestLimit, &xffWarn, h.handleRequestRoute)) // /api/request/{id}[/reply|/status|/revoke]
-	mux.HandleFunc("/api/policy", h.handlePolicy)
 	mux.HandleFunc(brand.LogoPath, h.brandAsset(brandLogo))
 	mux.HandleFunc(brand.AccentPath, h.brandAsset(brandAccent))
 	mux.HandleFunc("/healthz", h.handleHealth)

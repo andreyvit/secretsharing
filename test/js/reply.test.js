@@ -78,7 +78,7 @@ test('an open request shows the form, and the reply is sealed to the requester',
   assert.equal(sent.url, `/api/request/${ID}/reply`);
   assert.equal(sent.headers['X-Gone-Version'], '3');
   assert.equal(sent.headers['X-Gone-Fill'], FILL);
-  assert.equal(document.title, 'Gone · Sent');
+  assert.equal(document.title, 'Secret Sharing · Sent');
   assert.equal(b.$('secret').value, '');
   assert.equal(sent.body.every((x) => x === 0), true, 'ciphertext wiped after send');
 });

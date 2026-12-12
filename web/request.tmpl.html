@@ -16,7 +16,7 @@
 				<p class="eyebrow"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-inbox" /></svg><span data-i18n="request.eyebrow">{{ t "request.eyebrow" }}</span></p>
 				<h1 data-i18n="request.title">{{ rich "request.title" nil "accent" `<span class="accent">` }}</h1>
 				<p class="lead" data-i18n="request.lead">{{ t "request.lead" }}</p>
-				{{ if .NeedsSignIn }}{{ template "signin" . }}{{ else }}<form id="create-request" class="form" aria-label="{{ t "request.form" }}" data-i18n-attr="aria-label:request.form" novalidate>
+				<form id="create-request" class="form" aria-label="{{ t "request.form" }}" data-i18n-attr="aria-label:request.form" novalidate>
 					<div class="field">
 						<div class="label-row">
 							<label class="label" for="request-label" data-i18n="request.label">{{ rich "request.label" nil "opt" `<span class="opt">` }}</label>
@@ -24,13 +24,7 @@
 						</div>
 						<input id="request-label" class="input" type="text" maxlength="80" placeholder="{{ t "request.labelPlaceholder" }}" data-i18n-attr="placeholder:request.labelPlaceholder" autocomplete="off" aria-describedby="request-label-hint" />
 					</div>
-					<fieldset class="seg field" aria-describedby="request-ttl-hint">
-						<legend data-i18n="request.ttl">{{ t "request.ttl" }}</legend>
-						<div class="seg-track">
-							{{ range .TTLOptions }}<input type="radio" class="sr-only" name="ttl" id="ttl-{{ .Label }}" value="{{ .Label }}" data-seconds="{{ .DurationSeconds }}"{{ if .Default }} checked{{ end }} /><label for="ttl-{{ .Label }}"><span aria-hidden="true" data-i18n-value="{{ json (dur .DurationSeconds "short") }}">{{ fmt (dur .DurationSeconds "short") }}</span><span class="sr-only" data-i18n-value="{{ json (dur .DurationSeconds "long") }}">{{ fmt (dur .DurationSeconds "long") }}</span></label>{{ end }}
-						</div>
-						<span class="hint" id="request-ttl-hint" data-i18n="request.ttlHint">{{ t "request.ttlHint" }}</span>
-					</fieldset>
+					<p class="hint" data-i18n="request.ttlHint">{{ t "request.ttlHint" }}</p>
 					<div class="field">
 						<button id="create-request-btn" class="btn btn-primary btn-block" type="submit" aria-describedby="request-hint"><span data-i18n="js.request.create">{{ t "js.request.create" }}</span><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow" /></svg></button>
 						<span class="hint fine" id="request-hint" data-i18n="request.keyHint">{{ t "request.keyHint" }}</span>
@@ -49,7 +43,7 @@
 					<ul id="request-list" class="request-list" hidden></ul>
 					<p id="request-empty" class="note" data-i18n="request.empty">{{ t "request.empty" }}</p>
 					<span id="request-list-status" class="status" role="status"></span>
-				</section>{{ end }}
+				</section>
 			</div>
 		</div>
 		<div id="view-created" class="view" hidden>
@@ -91,7 +85,6 @@
 	{{ template "footer" . }}
 	<script src="{{ asset "js/cryptoEncoding.js" }}" defer></script>
 	<script src="{{ asset "js/cryptoCore.js" }}" defer></script>
-	<script src="{{ asset "js/cryptoV2Key.js" }}" defer></script>
 	<script src="{{ asset "js/cryptoV3.js" }}" defer></script>
 	<script src="{{ asset "js/util.js" }}" defer></script>
 	<script src="{{ asset "js/requestStoreDb.js" }}" defer></script>

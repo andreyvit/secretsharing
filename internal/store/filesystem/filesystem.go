@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/domain"
-	"github.com/haukened/gone/v3/internal/store"
+	"github.com/andreyvit/secretsharing/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/store"
 )
 
 // Ensure BlobStore implements store.BlobStorage

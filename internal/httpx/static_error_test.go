@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/httpx"
+	"github.com/andreyvit/secretsharing/internal/httpx"
 )
 
 // static error tests rely on noopService from existing tests.

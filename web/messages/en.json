@@ -1,7 +1,7 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"common.skip": "Skip to content",
-	"common.home": "Gone, home",
+	"common.home": "Secret Sharing, home",
 	"common.homeNamed": "{name}, home",
 	"common.homeLink": "Home",
 	"common.navSite": "Site",
@@ -13,8 +13,6 @@
 	"common.footerTagline": "Encrypted in your browser. This server only ever stores ciphertext.",
 	"common.navFooter": "Footer",
 	"common.source": "Source",
-	"common.report": "Report a problem",
-	"common.contribute": "Contribute",
 	"common.copyright": "© 2025–2026 The Gone Project Contributors",
 	"common.devBuild": "Development build",
 	"common.footerContact": "Contact",
@@ -22,9 +20,6 @@
 	"common.footerPrivacy": "Privacy",
 	"common.poweredBy": "Powered by Gone {version}",
 	"common.poweredByDev": "Powered by Gone, development build",
-	"common.signInHeading": "Sign in required",
-	"common.signInText": "This server needs you to sign in before you can send a secret or ask for one.",
-	"common.signInButton": "Sign in with your identity provider",
 	"common.machine": "This translation was made by machine. {#link}Help improve it.{/link}",
 	"common.size.b": "{n} B",
 	"common.size.kb": "{n} KB",
@@ -96,7 +91,7 @@
 			}
 		}
 	],
-	"send.pageTitle": "Gone · Send a one-time secret",
+	"send.pageTitle": "Secret Sharing · Send a one-time secret",
 	"compose.insecure": "{#strong}This page isn’t secure, so sending is turned off.{/strong}Browsers only encrypt on HTTPS pages. Ask whoever runs this server to put it behind HTTPS.",
 	"send.eyebrow": "Encrypted in this browser",
 	"send.title": "Send a secret that opens {#accent}once.{/accent}",
@@ -110,14 +105,8 @@
 	"compose.dropFiles": "or drop them here",
 	"compose.attached": "Attached files",
 	"js.meter.size": "{used} of {max}",
-	"compose.ttl": "Delete unopened after",
-	"compose.ttlHint": "If nobody opens it by then, it’s deleted unread. Allowed range: {min} to {max}.",
-	"send.passAdd": "Add a passphrase {#opt}(optional){/opt}",
-	"common.passphrase": "Passphrase",
+	"compose.ttlHint": "Unopened secrets expire after 7 days.",
 	"js.common.show": "Show",
-	"send.passGenerate": "Generate",
-	"send.passHint": "The recipient types this before the secret opens. Send it separately (for example by phone or a different app), never alongside the link.",
-	"send.passRequired": "This server requires a passphrase on every secret.",
 	"send.submit": "Create one-time link",
 	"compose.uploadProgress": "Upload progress",
 	"compose.submitHint": "Nothing leaves this device until you press the button.",
@@ -135,7 +124,6 @@
 	"result.qrImage": "QR code of your one-time link",
 	"result.qrCaption": "Scan with the recipient’s phone. Anyone who sees this code can open the secret.",
 	"result.keyHint": "The key is the part after {#strong}#{/strong}. It stays in the link and is never sent to the server, so anyone holding the full link can open it. Don’t post it anywhere public.",
-	"result.passNote": "{#strong}Passphrase protected.{/strong} The recipient will need the passphrase you set, and Gone can’t recover it. Send it to them separately.",
 	"result.manage": "Manage this secret {#opt}(for you only){/opt}",
 	"result.manageHint": "A private link for you to check whether the secret has been opened, or to delete it early. Keep it to yourself; it isn’t shown again, and anyone holding it can delete the secret.",
 	"result.manageLink": "Manage link",
@@ -147,15 +135,13 @@
 	"result.life.until": "Until {#time}{/time}",
 	"result.life.opened": "{#t}Opened once{/t}By whoever opens it first",
 	"result.life.gone": "{#t}Gone{/t}Deleted for good",
-	"secret.pageTitle": "Gone · Someone sent you a secret",
+	"secret.pageTitle": "Secret Sharing · Someone sent you a secret",
 	"secret.insecure": "{#strong}This page isn’t secure, so the secret can’t be opened here.{/strong}Browsers only decrypt on HTTPS pages. Nothing has been downloaded and the link still works. Ask the sender for an https:// link.",
 	"secret.eyebrow": "Decrypts in this browser",
 	"secret.title": "Someone sent you a {#accent}secret.{/accent}",
 	"secret.lead": "It opens once. Opening it deletes it from the server, so copy anything you need.",
-	"secret.passHint": "The sender should have given you this separately.",
 	"secret.open": "Open secret",
 	"secret.downloadProgress": "Download progress",
-	"secret.passWarn": "Even if the passphrase is incorrect, the secret is deleted from the server. If it’s incorrect, you can keep trying on this page. Not ready? Close this page; the link keeps working until it expires.",
 	"secret.openHint": "Opening deletes it from the server. Not ready? Close this page; the link keeps working until it expires.",
 	"secret.life.sealed": "{#t}Sealed{/t}By the sender",
 	"common.life.waiting": "Waiting",
@@ -167,7 +153,7 @@
 	"secret.ackWarning": "{#strong}Couldn’t confirm deletion.{/strong}The server did not confirm this secret was deleted. It will still be deleted automatically within a few minutes and cannot be opened again. Save what you need now.",
 	"secret.revealedEyebrow": "Decrypted on this device",
 	"secret.revealedTitle": "Here’s your {#accent}secret.{/accent}",
-	"secret.revealedLead": "Gone is deleting it from the server now. Once you leave this page, it’s gone for good.",
+	"secret.revealedLead": "Secret Sharing is deleting it from the server now. Once you leave this page, it’s gone for good.",
 	"secret.copy": "Copy",
 	"secret.coverNote": "Hidden in case you’re sharing your screen.",
 	"secret.alwaysShow": "Always show secrets on this device",
@@ -178,11 +164,11 @@
 	"secret.life.openedByYou": "{#t}Opened once{/t}Just now, by you",
 	"secret.life.goneOnLeave": "{#t}Gone{/t}When you leave",
 	"secret.goneTitle": "This secret is {#accent}gone.{/accent}",
-	"secret.goneLead": "It was already opened, or it expired before anyone opened it. Gone can’t recover it.",
+	"secret.goneLead": "It was already opened, or it expired before anyone opened it. Secret Sharing can’t recover it.",
 	"secret.goneNext": "What you can do",
 	"secret.goneNote": "Ask the sender to create a new link. If you didn’t open this link yourself, tell them; someone else may have seen it first.",
 	"secret.sendOwn": "Send a secret of your own",
-	"manage.pageTitle": "Gone · Manage your secret",
+	"manage.pageTitle": "Secret Sharing · Manage your secret",
 	"manage.eyebrow": "Only for you, the sender",
 	"manage.checkTitle": "Checking on your secret.",
 	"manage.checkLead": "This page is only for you, the sender. It never opens the secret.",
@@ -206,9 +192,9 @@
 	"manage.deletedLead": "The secret is gone from the server. The link you shared won’t open anymore.",
 	"manage.deletedNext": "What’s next",
 	"manage.deletedNote": "If you meant to change who gets it, send a fresh secret to the right person. This manage link no longer does anything.",
-	"manage.goneLead": "It was opened, deleted, or it expired. Gone doesn’t keep records, so it can’t tell which.",
+	"manage.goneLead": "It was opened, deleted, or it expired. Secret Sharing doesn’t keep records, so it can’t tell which.",
 	"manage.goneNote": "Ask the person you sent it to whether they opened it. If they say they didn’t and it hadn’t expired yet, someone else may have, so change anything the secret contained.",
-	"request.pageTitle": "Gone · Request a secret",
+	"request.pageTitle": "Secret Sharing · Request a secret",
 	"request.insecure": "{#strong}This page isn’t secure, so requests are turned off.{/strong}Browsers only encrypt on HTTPS pages. Ask whoever runs this server to put it behind HTTPS.",
 	"request.eyebrow": "Opens only in this browser",
 	"request.title": "Ask someone for a {#accent}secret.{/accent}",
@@ -217,8 +203,7 @@
 	"request.label": "Label {#opt}(optional){/opt}",
 	"request.labelHint": "Only you see this. It stays on this device.",
 	"request.labelPlaceholder": "For example: staging database password",
-	"request.ttl": "Wait for a reply",
-	"request.ttlHint": "The link stops working after this. A reply is then kept for the same length of time.",
+	"request.ttlHint": "You have 7 days to receive a reply. Each reply expires 7 days after it is sent.",
 	"js.request.create": "Create request link",
 	"request.keyHint": "A key pair is made here. The private key never leaves this browser.",
 	"request.storage": "This browser can’t save the key a request needs, so it couldn’t open the reply. Private windows often can’t. Try a normal window.",
@@ -237,7 +222,7 @@
 	"request.life.asked": "{#t}Asked{/t}Just now",
 	"request.life.replied": "{#t}Replied{/t}Encrypted to this browser",
 	"request.life.opened": "{#t}Opened once{/t}By you, then gone",
-	"detail.pageTitle": "Gone · Your request",
+	"detail.pageTitle": "Secret Sharing · Your request",
 	"js.detail.yourRequest": "Your request",
 	"detail.checkTitle": "Checking on your request.",
 	"detail.checkLead": "Only this browser can open the reply.",
@@ -267,12 +252,12 @@
 	"detail.life.repliedReady": "{#t}Replied{/t}Ready for you",
 	"detail.life.openOnPress": "{#t}Opened once{/t}When you press Open",
 	"detail.ackWarning": "{#strong}Couldn’t confirm deletion.{/strong}The server did not confirm this reply was deleted. It will still be deleted automatically within a few minutes and cannot be opened again. Save what you need now.",
-	"detail.revealedLead": "Gone is deleting it from the server now, and this browser has forgotten the request. Once you leave this page, it’s gone for good.",
+	"detail.revealedLead": "Secret Sharing is deleting it from the server now, and this browser has forgotten the request. Once you leave this page, it’s gone for good.",
 	"detail.back": "Back to your requests",
 	"detail.life.repliedDone": "{#t}Replied{/t}Done",
 	"detail.goneTitle": "This request is {#accent}gone.{/accent}",
-	"detail.goneLead": "It expired, was cancelled, or its reply was already opened. Gone doesn’t keep records, so it can’t tell which.",
-	"reply.pageTitle": "Gone · Send a secret",
+	"detail.goneLead": "It expired, was cancelled, or its reply was already opened. Secret Sharing doesn’t keep records, so it can’t tell which.",
+	"reply.pageTitle": "Secret Sharing · Send a secret",
 	"reply.checkEyebrow": "A request for a secret",
 	"reply.checkTitle": "Checking the request.",
 	"reply.checkLead": "Making sure it can still be answered before you type anything.",
@@ -293,13 +278,12 @@
 	"reply.goneLead": "It was already answered, cancelled, or it expired. Nothing you type here would reach anyone.",
 	"reply.goneNote": "If they still need it, ask them to make a new request and send you the new link.",
 	"about.eyebrow": "How it works",
-	"about.title": "How Gone keeps a {#accent}secret.{/accent}",
+	"about.title": "How Secret Sharing keeps a {#accent}secret.{/accent}",
 	"about.lead": "Short answers for the people who send and open secrets, and for the people who run this server.",
-	"about.toc.what": "What is Gone?",
+	"about.toc.what": "What is Secret Sharing?",
 	"about.toc.encryption": "Encryption",
-	"about.toc.flow": "How Gone keeps secrets",
+	"about.toc.flow": "How Secret Sharing keeps secrets",
 	"about.toc.files": "File attachments",
-	"about.toc.passphrase": "Optional passphrase",
 	"about.toc.manage": "Checking or deleting a secret",
 	"about.toc.qr": "QR codes",
 	"about.toc.requests": "Requesting a secret",
@@ -307,18 +291,17 @@
 	"about.toc.why": "Why this matters",
 	"about.toc.threats": "Threat model notes",
 	"about.toc.license": "License",
-	"about.what.heading": "What is Gone?",
-	"about.what.p1": "Go + One = {#strong}Gone{/strong}",
-	"about.what.p2": "Gone is a tool for sharing secrets privately, readable only one time. The server component is written in {#link}Go{/link}, a language designed for simplicity and efficiency by Google. The client-side application is built with vanilla JavaScript and modern WebCrypto APIs to perform encryption and decryption directly in your browser.",
-	"about.what.p3": "Gone is open source software. The source code is available on {#link}GitHub{/link} under the GNU Affero GPL v3.",
-	"about.encryption.heading": "What encryption does Gone use?",
-	"about.encryption.p1": "Gone uses AES-256-GCM provided by WebCrypto APIs for client-side encryption, which is the same encryption trusted by banks, governments, and security-conscious organizations worldwide.",
-	"about.flow.heading": "How Gone keeps secrets secret",
-	"about.flow.p1": "Gone is designed so the server never learns your secret. The critical cryptography happens entirely in your browser before anything is sent over the network.",
+	"about.what.heading": "What is Secret Sharing?",
+	"about.what.p2": "Secret Sharing is a tool for sharing secrets privately, readable only one time. The server component is written in {#link}Go{/link}, a language designed for simplicity and efficiency by Google. The client-side application is built with vanilla JavaScript and modern WebCrypto APIs to perform encryption and decryption directly in your browser.",
+	"about.what.p3": "Secret Sharing is open source software. The source code is available on {#link}GitHub{/link} under the GNU Affero GPL v3.",
+	"about.encryption.heading": "What encryption does Secret Sharing use?",
+	"about.encryption.p1": "Secret Sharing uses AES-256-GCM provided by WebCrypto APIs for client-side encryption, which is the same encryption trusted by banks, governments, and security-conscious organizations worldwide.",
+	"about.flow.heading": "How Secret Sharing keeps secrets secret",
+	"about.flow.p1": "Secret Sharing is designed so the server never learns your secret. The critical cryptography happens entirely in your browser before anything is sent over the network.",
 	"about.flow.subhead1": "High-level flow",
 	"about.flow.li1": "{#strong}You type a message and/or attach files{/strong} in the form. Before anything leaves your device, the browser generates a fresh, random encryption key.",
 	"about.flow.li2": "{#strong}Client-side encryption{/strong} (using modern WebCrypto primitives) packs the message and files together and transforms them into a single opaque blob. File names and types are encrypted too.",
-	"about.flow.li3": "{#strong}Only the encrypted blob{/strong} is sent to the Gone server. The key never leaves the browser.",
+	"about.flow.li3": "{#strong}Only the encrypted blob{/strong} is sent to the Secret Sharing server. The key never leaves the browser.",
 	"about.flow.li4": "{#strong}The server stores{/strong} just that blob plus minimal metadata (expiry time and one-time state).",
 	"about.flow.li5": "{#strong}A shareable URL{/strong} is produced. The secret key is embedded in the URL fragment (the part after {#code}#{/code}), which browsers never send to the server.",
 	"about.flow.li6": "{#strong}The recipient opens the URL{/strong} and presses Open; their browser extracts the key locally and downloads the encrypted blob. From that moment the secret is reserved for them alone; anyone else who opens the link sees that it is gone.",
@@ -327,16 +310,8 @@
 	"about.files.heading": "File attachments",
 	"about.files.li1": "Attach up to 10 files of any type. The message and all files share one size limit, shown on the form.",
 	"about.files.li2": "Files are encrypted in your browser exactly like the message; the server cannot see their names, types, or contents.",
-	"about.files.li3": "The recipient downloads each file individually or all at once. Gone warns them before leaving the page with files still unsaved, because the secret cannot be opened again.",
+	"about.files.li3": "The recipient downloads each file individually or all at once. Secret Sharing warns them before leaving the page with files still unsaved, because the secret cannot be opened again.",
 	"about.files.li4": "File names are cleaned up (folders and hidden control characters removed), and uncommon file types are saved as generic downloads so they can’t run in the browser.",
-	"about.passphrase.heading": "Optional passphrase",
-	"about.passphrase.li1": "The sender can add a passphrase. Opening the secret then takes both the link and the passphrase, so a leaked link alone is not enough.",
-	"about.passphrase.li2": "Send the passphrase separately from the link, for example the link by email and the passphrase by phone. Gone never stores the passphrase and cannot recover it.",
-	"about.passphrase.li3": "Your browser stretches the passphrase with PBKDF2 (600,000 rounds) and mixes it with the link’s key. Every wrong guess costs real time, but a short or common passphrase can still be guessed by someone who has the link. Use {#strong}Generate{/strong} for five random words.",
-	"about.passphrase.li4": "As you type, Gone shows the passphrase’s estimated entropy in bits and roughly how long it would take to guess. The estimate assumes someone who already has the link and can make a million guesses a second against the stretched passphrase. It’s a guide, not a guarantee: names, dates, and well-known phrases fall faster than it shows.",
-	"about.passphrase.li5": "If the passphrase is wrong, the recipient can try again as many times as they need without downloading the secret again.",
-	"about.passphrase.li6": "Opening the link uses up the secret even if the passphrase is wrong. A passphrase keeps a leaked secret unreadable, but cannot stop someone with the link from destroying it.",
-	"about.passphrase.li7": "Generated passphrases use the {#link}EFF short wordlist{/link} by the Electronic Frontier Foundation, licensed under {#link2}CC BY 3.0 US{/link2}.",
 	"about.manage.heading": "Checking or deleting a secret you sent",
 	"about.manage.li1": "On the result page, open {#strong}Manage this secret{/strong} for a private manage link. Keep it for yourself, and don’t send it with the one-time link.",
 	"about.manage.li2": "The manage link shows whether the secret is still waiting, and lets you delete it before anyone opens it.",
@@ -353,7 +328,7 @@
 	"about.requests.li5": "Anyone with the request link can send the one reply, so send it only to the right person. If you’re answering a request, check it came from who you expect.",
 	"about.requests.li6": "Clearing this site’s data, or using a private window, loses your requests. Make a new one if that happens.",
 	"about.languages.heading": "Languages",
-	"about.languages.li1": "Gone is available in English, Spanish, French, German and Brazilian Portuguese. It starts in your browser’s preferred language.",
+	"about.languages.li1": "Secret Sharing is available in English, Spanish, French, German and Brazilian Portuguese. It starts in your browser’s preferred language.",
 	"about.languages.li2": "The globe button in the header switches the language in place, without reloading, so a link you just made or a secret you just opened stays on the page.",
 	"about.languages.li3": "Your choice is kept in a cookie that holds only the language.",
 	"about.languages.li4": "Translations other than English are made by machine. Corrections are welcome on {#link}GitHub{/link}.",
@@ -365,33 +340,33 @@
 	"about.threats.heading": "Threat model notes",
 	"about.threats.li1": "Always verify you are on HTTPS (the app warns if not).",
 	"about.threats.li2": "The secrecy guarantee assumes the sender’s and recipient’s browsers are not compromised.",
-	"about.threats.li3": "Anyone who obtains the full share URL (including its key component) can decrypt the secret until first read or expiry, unless the sender added a passphrase.",
+	"about.threats.li3": "Anyone with the full link can open the secret until it is read or expires.",
 	"about.threats.li4": "If someone else opens the link first, the intended recipient will see that the secret is gone, a clear sign the link was intercepted.",
 	"about.threats.li5": "Attachments are only as safe as the device they are saved to; delete downloaded files when you no longer need them.",
 	"about.license.heading": "What does the GNU Affero GPL v3 mean for you?",
-	"about.license.p1": "Gone is free, open source software under the GNU Affero General Public License version 3 (AGPLv3). Here is what that means in plain English. This is a summary, not legal advice; the license itself is what counts.",
-	"about.license.subhead1": "If you use Gone to send or open secrets",
-	"about.license.li1": "{#strong}You have no obligations.{/strong} Using Gone puts no license terms on you or on what you share.",
-	"about.license.li2": "If someone runs a modified version of Gone, they must let you download its source code.",
-	"about.license.subhead2": "If you host or change Gone",
-	"about.license.li3": "You may run Gone unmodified for any purpose. Leave its copyright and license notices in place.",
-	"about.license.li4": "You may change Gone however you like. If other people use your changed version over a network, you must offer them its complete source code, free of charge and under the AGPLv3. A link in the footer is enough.",
+	"about.license.p1": "Secret Sharing is free, open source software under the GNU Affero General Public License version 3 (AGPLv3). Here is what that means in plain English. This is a summary, not legal advice; the license itself is what counts.",
+	"about.license.subhead1": "If you use Secret Sharing to send or open secrets",
+	"about.license.li1": "{#strong}You have no obligations.{/strong} Using Secret Sharing puts no license terms on you or on what you share.",
+	"about.license.li2": "If someone runs a modified version of Secret Sharing, they must let you download its source code.",
+	"about.license.subhead2": "If you host or change Secret Sharing",
+	"about.license.li3": "You may run Secret Sharing unmodified for any purpose. Leave its copyright and license notices in place.",
+	"about.license.li4": "You may change Secret Sharing however you like. If other people use your changed version over a network, you must offer them its complete source code, free of charge and under the AGPLv3. A link in the footer is enough.",
 	"about.license.li5": "If you change Gone, give your version its own name and logo. The Gone name and logo are trademarks and aren’t covered by the AGPLv3; see the {#link}trademark policy{/link}.",
 	"about.license.li6": "You don’t have to send your changes back to this project, though contributions are welcome.",
 	"about.license.li7": "Changes you keep to yourself, with nobody else using them, carry no obligation to share.",
-	"about.license.li8": "If you give someone a copy of Gone, such as a container image, include the license and the source code or tell them where to get it.",
+	"about.license.li8": "If you give someone a copy of Secret Sharing, such as a container image, include the license and the source code or tell them where to get it.",
 	"about.license.subhead3": "If you are a company",
-	"about.license.li9": "You may use Gone commercially, including running it as a paid service for customers.",
+	"about.license.li9": "You may use Secret Sharing commercially, including running it as a paid service for customers.",
 	"about.license.li10": "The same rules apply as for anyone else. Unmodified, there is nothing to share. Modified, anyone who uses your version over a network must be offered its source code under the AGPLv3.",
-	"about.license.li11": "You can’t relicense Gone or your changes under closed terms, and you can’t remove its copyright or license notices.",
+	"about.license.li11": "You can’t relicense Secret Sharing or your changes under closed terms, and you can’t remove its copyright or license notices.",
 	"about.license.p2": "To read the full license, visit the {#link}GNU website{/link}.",
-	"about.pageTitle": "Gone · How Gone keeps a secret",
+	"about.pageTitle": "Secret Sharing · How Secret Sharing keeps a secret",
 	"about.toc": "On this page",
 	"about.sendSecret": "Send a secret",
 	"error.status": "Error {status}",
 	"error.note": "Check the address, or start over from the home page.",
 	"error.home": "Back to home",
-	"error.notFound.pageTitle": "Gone · Not Found",
+	"error.notFound.pageTitle": "Secret Sharing · Not Found",
 	"error.notFound.title": "Not Found",
 	"error.notFound.message": "The page you requested was not found.",
 	"js.common.hide": "Hide",
@@ -406,24 +381,18 @@
 	"js.consume.incomplete": "The download was interrupted.",
 	"js.consume.server": "The server had a problem retrieving this secret.",
 	"js.consume.verify": "Couldn’t verify this secret. The link may be incomplete or wrong; ask the sender to resend it.",
-	"js.consume.passphrase": "That passphrase didn’t work. The secret is already gone from the server, and this browser holds the only copy, still encrypted. Check the passphrase and try again here: closing or leaving this page destroys the secret for good.",
 	"js.consume.damaged": "This secret’s contents are damaged. Ask the sender to share it again.",
-	"js.consume.unsupportedVersion": "This secret was made by a version of Gone that this page can’t open.",
+	"js.consume.unsupportedVersion": "This secret was made by a version of Secret Sharing that this page can’t open.",
 	"js.consume.blocked": "This page blocked a request to an unexpected address. Reload the page and try again.",
 	"js.consume.badFragment": "This link is missing its key, so the secret can’t be decrypted. Check that you copied the whole link, including everything after the #.",
 	"js.consume.noCrypto": "This browser only decrypts on secure (HTTPS) pages, so this secret can’t be opened here. Nothing was downloaded, and the link still works. Ask the sender for an HTTPS link.",
-	"js.consume.newerVersion": "This link was made by a newer version of Gone and can’t be opened here.",
-	"js.consume.unlocking": "Unlocking…",
+	"js.consume.newerVersion": "This link was made by a newer version of Secret Sharing and can’t be opened here.",
 	"js.consume.decrypting": "Decrypting…",
 	"js.consume.unexpected": "Something went wrong opening this secret. Try again.",
-	"js.consume.erased": "You left this page, so the downloaded secret was erased from it. Ask the sender to share it again.",
 	"js.consume.retrieving": "Retrieving…",
 	"js.consume.retrievingPct": "Retrieving… {pct}%",
 	"js.consume.retrievingSize": "Retrieving… {size}",
 	"js.consume.opening": "Opening…",
-	"js.consume.stepDone": "Done",
-	"js.consume.stepDownloaded": "Downloaded; needs the passphrase",
-	"js.consume.stepGoneOnLeave": "When you leave this page",
 	"js.consume.lines": [
 		{
 			"declarations": [
@@ -454,8 +423,8 @@
 			}
 		}
 	],
-	"js.consume.titleRevealed": "Gone · Here’s your secret",
-	"js.consume.titleGone": "Gone · This secret is gone",
+	"js.consume.titleRevealed": "Secret Sharing · Here’s your secret",
+	"js.consume.titleGone": "Secret Sharing · This secret is gone",
 	"js.consume.messageCopied": "Message copied to clipboard.",
 	"js.consume.headingSecretFiles": [
 		{
@@ -495,8 +464,8 @@
 	"js.common.server": "The server had a problem. Try again in a moment.",
 	"js.manage.invalidLink": "This manage link isn’t valid. Check that you copied all of it, including everything after the #.",
 	"js.manage.checkTitle": "Checking on your secret.",
-	"js.manage.titlePending": "Gone · Your secret is waiting",
-	"js.manage.titleDeleted": "Gone · Secret deleted",
+	"js.manage.titlePending": "Secret Sharing · Your secret is waiting",
+	"js.manage.titleDeleted": "Secret Sharing · Secret deleted",
 	"js.manage.checkFailed": "Couldn’t check your secret.",
 	"js.manage.stillWaiting": "Still waiting as of {time}. Nobody has opened it.",
 	"js.manage.deleting": "Deleting…",
@@ -525,23 +494,23 @@
 			}
 		}
 	],
-	"js.request.titleCreated": "Gone · Request link ready",
-	"js.request.titleCompose": "Gone · Request a secret",
+	"js.request.titleCreated": "Secret Sharing · Request link ready",
+	"js.request.titleCompose": "Secret Sharing · Request a secret",
 	"js.request.arrivedOpen": "A reply arrived. Open it from this request.",
 	"js.request.gone": "This request is gone.",
 	"js.request.openReply": "Open the reply",
 	"js.request.linkCopied": "Request link copied to clipboard.",
 	"js.detail.noCrypto": "This browser only decrypts on secure (HTTPS) pages, so the reply can’t be opened here.",
 	"js.detail.verify": "Couldn’t decrypt this reply. It may have been damaged on the way. Ask them to send it again with a new request.",
-	"js.detail.titleMissing": "Gone · Request not in this browser",
-	"js.detail.titleWaiting": "Gone · Waiting for a reply",
-	"js.detail.titleCancelled": "Gone · Request cancelled",
-	"js.detail.titleOpen": "Gone · Your reply is here",
-	"js.detail.titleGone": "Gone · This request is gone",
+	"js.detail.titleMissing": "Secret Sharing · Request not in this browser",
+	"js.detail.titleWaiting": "Secret Sharing · Waiting for a reply",
+	"js.detail.titleCancelled": "Secret Sharing · Request cancelled",
+	"js.detail.titleOpen": "Secret Sharing · Your reply is here",
+	"js.detail.titleGone": "Secret Sharing · This request is gone",
 	"js.detail.stillWaiting": "Still waiting as of {time}.",
 	"js.detail.cancelling": "Cancelling…",
 	"js.submit.noCryptoHint": "Turned off: this page isn’t HTTPS, so this browser can’t encrypt.",
-	"js.submit.noCrypto": "This browser only encrypts on secure (HTTPS) pages, so Gone can’t encrypt here. Ask whoever runs this server to enable HTTPS.",
+	"js.submit.noCrypto": "This browser only encrypts on secure (HTTPS) pages, so Secret Sharing can’t encrypt here. Ask whoever runs this server to enable HTTPS.",
 	"js.submit.encrypting": "Encrypting…",
 	"js.submit.encryptFailed": "Encryption failed: a file could not be read.",
 	"js.submit.empty": "Add a message or at least one file.",
@@ -550,7 +519,6 @@
 	"js.upload.server": "The server had a problem creating the secret. Try again in a moment.",
 	"js.upload.badId": "The server returned a malformed secret id, so there is no link to share. Try again.",
 	"js.upload.rejected": "The server rejected the secret.",
-	"js.upload.passRequired": "This server requires a passphrase. Add one, then try again.",
 	"js.upload.tooLarge": "This secret is too large for this server.",
 	"js.meter.tooMany": [
 		{
@@ -573,93 +541,10 @@
 	"js.files.removeNamed": "Remove {name}",
 	"js.result.manageCopied": "Manage link copied to clipboard.",
 	"js.result.linkCopied": "Link copied to clipboard.",
-	"js.result.title": "Gone · Your link is ready",
-	"js.pass.seconds": [
-		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
-			"match": {
-				"countPlural=one": "{n} second",
-				"countPlural=*": "{n} seconds"
-			}
-		}
-	],
-	"js.pass.minutes": [
-		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
-			"match": {
-				"countPlural=one": "{n} minute",
-				"countPlural=*": "{n} minutes"
-			}
-		}
-	],
-	"js.pass.hours": [
-		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
-			"match": {
-				"countPlural=one": "{n} hour",
-				"countPlural=*": "{n} hours"
-			}
-		}
-	],
-	"js.pass.days": [
-		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
-			"match": {
-				"countPlural=one": "{n} day",
-				"countPlural=*": "{n} days"
-			}
-		}
-	],
-	"js.pass.years": [
-		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
-			"match": {
-				"countPlural=one": "{n} year",
-				"countPlural=*": "{n} years"
-			}
-		}
-	],
-	"js.pass.short": "Too short: use at least {min} characters.",
-	"js.pass.guessTime": "About {bits} bits of entropy, about {time} to guess.",
-	"js.pass.guessInstant": "About {bits} bits of entropy, guessed almost instantly.",
-	"js.pass.guessUniverse": "About {bits} bits of entropy, longer than the age of the universe to guess.",
-	"js.pass.weak": "{text} Longer is better, or press Generate.",
-	"js.pass.shortProblem": "Make the passphrase at least {min} characters, or leave it empty.",
-	"js.pass.required": "This server requires a passphrase. Type one or press Generate.",
-	"js.pass.shortRequired": "Make the passphrase at least {min} characters.",
+	"js.result.title": "Secret Sharing · Your link is ready",
 	"js.reply.badLink": "This request link isn’t complete. Check that you copied all of it, including everything after the #.",
-	"js.reply.newer": "This link was made by a newer version of Gone and can’t be answered here.",
+	"js.reply.newer": "This link was made by a newer version of Secret Sharing and can’t be answered here.",
 	"js.reply.badKey": "This request link is damaged, so nothing can be encrypted for it. Ask them for a new link.",
-	"js.reply.titleSent": "Gone · Sent",
-	"js.reply.titleCompose": "Gone · Send a secret"
+	"js.reply.titleSent": "Secret Sharing · Sent",
+	"js.reply.titleCompose": "Secret Sharing · Send a secret"
 }

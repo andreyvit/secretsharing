@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"strings"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
 // replyFragmentPrefix starts every v3 reply-link fragment.

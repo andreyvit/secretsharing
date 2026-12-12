@@ -85,7 +85,7 @@ test('every helper tolerates a page with no elements', (t) => {
     view.showGone();
     view.showAckResult(false);
   });
-  assert.equal(env.document.title, 'Gone \u00b7 This secret is gone');
+  assert.equal(env.document.title, 'Secret Sharing \u00b7 This secret is gone');
 });
 
 test('headingFor', () => {
@@ -115,7 +115,7 @@ test('showDecoded with a message reveals it, titles the page and focuses the hea
   assert.equal($('view-gone').hidden, true);
   assert.equal($('download-progress').hidden, true);
   assert.equal($('revealed-heading').textContent, 'Here\u2019s your secret.');
-  assert.equal(env.document.title, 'Gone \u00b7 Here\u2019s your secret');
+  assert.equal(env.document.title, 'Secret Sharing \u00b7 Here\u2019s your secret');
   assert.equal(env.document.activeElement, $('revealed-heading'));
   assert.equal($('secret-output').textContent, 'hello');
   assert.equal($('message-panel').hidden, false);

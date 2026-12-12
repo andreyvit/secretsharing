@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/app"
-	"github.com/haukened/gone/v3/internal/domain"
-	"github.com/haukened/gone/v3/internal/httpx"
+	"github.com/andreyvit/secretsharing/internal/app"
+	"github.com/andreyvit/secretsharing/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/httpx"
 )
 
 type noopService struct{}
@@ -48,7 +48,7 @@ func (noopService) Ack(_ context.Context, _ string, _ string) error {
 
 // TestIndexHandler ensures the index template renders and headers are set.
 func TestIndexHandler(t *testing.T) {
-	tmpl := template.Must(template.New("index").Parse(`<html><body><p>{{ .MaxBytes }}</p>{{ range .TTLOptions }}<option{{ if .Default }} selected{{ end }}>{{ .Label }}</option>{{ end }}</body></html>`))
+	tmpl := template.Must(template.New("index").Parse(`<html><body><p>{{ .MaxBytes }}</p></body></html>`))
 	h := indexTestHandler(tmpl)
 	r := httptest.NewRequest(http.MethodGet, "/", nil)
 	w := httptest.NewRecorder()
@@ -56,18 +56,15 @@ func TestIndexHandler(t *testing.T) {
 	assertIndexResponse(t, w)
 }
 
-// indexTestHandler constructs a handler with known TTL choices.
+// indexTestHandler constructs a handler.
 // It takes tmpl as the index renderer and returns a configured handler.
 func indexTestHandler(tmpl *template.Template) *httpx.Handler {
 	h := httpx.New(noopService{}, 1234, nil)
 	h.IndexTmpl = httpx.TemplateRenderer{T: tmpl}
-	h.MinTTL = 5 * time.Minute
-	h.MaxTTL = 60 * time.Minute
-	h.TTLOptions = []domain.TTLOption{{Duration: 5 * time.Minute, Label: "5m"}, {Duration: 30 * time.Minute, Label: "30m"}, {Duration: time.Hour, Label: "1h"}}
 	return h
 }
 
-// assertIndexResponse verifies the rendered index status, headers, TTL values, and order.
+// assertIndexResponse verifies the rendered index status and headers.
 // It takes t for failures and w as the response to inspect.
 func assertIndexResponse(t *testing.T, w *httptest.ResponseRecorder) {
 	t.Helper()
@@ -79,26 +76,10 @@ func assertIndexResponse(t *testing.T, w *httptest.ResponseRecorder) {
 	}
 	body := w.Body.String()
 	// presence checks
-	for _, expect := range []string{"1234", "5m", "30m", "1h"} {
+	for _, expect := range []string{"1234"} {
 		if !strings.Contains(body, expect) {
 			t.Fatalf("expected body to contain %q: %s", expect, body)
 		}
-	}
-	assertIndexTTLOrder(t, body)
-	if !strings.Contains(body, "<option selected>5m<") || strings.Count(body, "selected") != 1 {
-		t.Fatalf("expected only the shortest option selected: %s", body)
-	}
-}
-
-// assertIndexTTLOrder verifies that TTL options are rendered shortest to longest.
-// It takes t for failures and body as the rendered HTML.
-func assertIndexTTLOrder(t *testing.T, body string) {
-	t.Helper()
-	idx1h := strings.Index(body, ">1h<")
-	idx30m := strings.Index(body, ">30m<")
-	idx5m := strings.Index(body, ">5m<")
-	if idx1h == -1 || idx30m == -1 || idx5m == -1 || idx5m >= idx30m || idx30m >= idx1h {
-		t.Fatalf("expected ascending order 5m,30m,1h; got positions %d %d %d in %s", idx5m, idx30m, idx1h, body)
 	}
 }
 

@@ -5,10 +5,9 @@ package app
 import (
 	"context"
 	"errors"
-	"fmt"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
 // ErrNotFound indicates the secret was not found or already consumed/expired.
@@ -21,12 +20,11 @@ var ErrSizeExceeded = errors.New("size exceeded")
 // overloaded; the request did not change anything and can be retried.
 var ErrBusy = errors.New("storage busy")
 
-// ErrPassphraseRequired indicates the server accepts only passphrase-protected
-// (v2) secrets and the request was v1.
-var ErrPassphraseRequired = errors.New("passphrase required")
-
 // DefaultClaimLease is the claim lease used when Service.ClaimLease is unset.
 const DefaultClaimLease = 2 * time.Minute
+
+// TTL applies to both secrets and requests.
+const TTL = 7 * 24 * time.Hour
 
 // Service orchestrates secret creation and one-time consumption using the injected store and clock.
 type Service struct {
@@ -34,12 +32,8 @@ type Service struct {
 	Requests   RequestStore // optional secret-request storage; nil disables requests
 	Clock      Clock
 	MaxBytes   int64
-	MinTTL     time.Duration
-	MaxTTL     time.Duration
 	ClaimLease time.Duration // window to retry and acknowledge a claim; DefaultClaimLease if <= 0
 	Metrics    Metrics       // optional metrics collector (may be nil)
-
-	RequirePassphrase bool // reject v1 secrets; replies to requests are exempt
 }
 
 // ClaimResult is returned by Service.Claim.
@@ -218,19 +212,4 @@ func (s *Service) claimLease() time.Duration {
 		return DefaultClaimLease
 	}
 	return s.ClaimLease
-}
-
-// validateTTL ensures the provided ttl falls within the inclusive [min,max] range.
-// Returns an error if out of bounds or zero.
-func validateTTL(ttl, minTTL, maxTTL time.Duration) error {
-	if ttl <= 0 {
-		return errors.New("ttl must be positive")
-	}
-	if minTTL > 0 && ttl < minTTL {
-		return fmt.Errorf("ttl below min: %v < %v", ttl, minTTL)
-	}
-	if maxTTL > 0 && ttl > maxTTL {
-		return fmt.Errorf("ttl above max: %v > %v", ttl, maxTTL)
-	}
-	return nil
 }

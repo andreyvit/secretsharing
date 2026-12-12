@@ -80,3 +80,7 @@ TODO.md
 
 # Release archives (scripts/release.sh)
 dist/
+
+/data/
+/goned
+/secretsharing

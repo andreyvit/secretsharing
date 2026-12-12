@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
 // fuzzParseReplyFragmentOne verifies one ParseReplyFragment input: errors

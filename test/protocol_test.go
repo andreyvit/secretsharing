@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/envelope"
+	"github.com/andreyvit/secretsharing/internal/envelope"
 )
 
 func TestProtocolRoundTrip(t *testing.T) {
@@ -59,6 +59,17 @@ func TestProtocolDuplicateHeadersRejected(t *testing.T) {
 		hdr[name] = append(hdr[name], hdr[name][0])
 		if got := postSecretStatus(t, srv.URL, []byte("ciphertext"), hdr); got != http.StatusBadRequest {
 			t.Errorf("duplicate %s: status = %d, want 400", name, got)
+		}
+	}
+}
+
+func TestOnlySevenDayLinks(t *testing.T) {
+	srv := newServer(t, &fakeClock{t: time.Unix(1_700_000_000, 0)}, limits{})
+	for _, ttl := range []string{"24h", "720h"} {
+		hdr := protocolHeaders("AAAAAAAAAAAAAAAA")
+		hdr.Set("X-Gone-TTL", ttl)
+		if got := postSecretStatus(t, srv.URL, []byte("ciphertext"), hdr); got != http.StatusBadRequest {
+			t.Errorf("secret TTL %s got %d", ttl, got)
 		}
 	}
 }

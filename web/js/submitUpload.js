@@ -27,39 +27,29 @@
     return plaintext;
   }
 
-  // seal encrypts plaintext under keyBytes: protocol v2 when a passphrase is
-  // given, v1 otherwise. Returns {nonce, ciphertext}.
-  function seal(plaintext, keyBytes, passphrase) {
-    return passphrase ? gc.encryptV2(plaintext, keyBytes, passphrase) : gc.encrypt(plaintext, keyBytes);
-  }
-
-  // encryptSelection encrypts message and files under a fresh key, adding the
-  // optional passphrase (protocol v2) when it is non-empty.
-  //
-  // Returns {keyBytes, encResult, version}; the caller must zero keyBytes when done.
-  async function encryptSelection(message, files, passphrase) {
+  // Returns {keyBytes, encResult}; the caller must zero keyBytes when done.
+  async function encryptSelection(message, files) {
     const t0 = performance.now();
     const plaintext = await buildPlaintext(message, files);
     const keyBytes = gc.generateKey();
     try {
-      const encResult = await seal(plaintext, keyBytes, passphrase);
+      const encResult = await gc.encrypt(plaintext, keyBytes);
       util.logTiming('encrypt', t0, performance.now());
-      return { keyBytes: keyBytes, encResult: encResult, version: passphrase ? gc.versionV2 : gc.version };
+      return { keyBytes: keyBytes, encResult: encResult };
     } finally {
       plaintext.fill(0);
     }
   }
 
-  // upload sends the encrypted secret with the given TTL under protocol
-  // version (default v1).
+  // upload sends the encrypted secret with a seven-day lifetime.
   //
   // Returns the server's JSON ({id, expires_at, manage_token}); rejects with a message
   // key on a non-success status or malformed response.
-  async function upload(encResult, ttl, onProgress, version) {
+  async function upload(encResult, onProgress) {
     const headers = {
-      'X-Gone-Version': String(version || gc.version),
+      'X-Gone-Version': String(gc.version),
       'X-Gone-Nonce': gc.b64urlEncode(encResult.nonce),
-      'X-Gone-TTL': ttl,
+      'X-Gone-TTL': '168h',
       'Content-Type': 'application/octet-stream'
     };
     onProgress(0, encResult.ciphertext.length);
@@ -77,16 +67,15 @@
     return res.json;
   }
 
-  // buildShareURL returns the link the recipient opens for protocol version
-  // (default v1); the key travels only in the fragment, which browsers never
+  // buildShareURL returns the link the recipient opens for protocol v1; the key travels only in the fragment, which browsers never
   // send to the server.
   //
   // Returns '' when the server-supplied id is malformed, so a bad id is never
   // put into a link or QR code.
-  function buildShareURL(id, keyBytes, version) {
+  function buildShareURL(id, keyBytes) {
     // Anchored fixed-length character class, so it runs in linear time.
     if (!SECRET_ID_RE.test(String(id))) return ''; // nosemgrep
-    return `${location.origin}/secret/${id}#v${version || gc.version}:${gc.exportKeyB64(keyBytes)}`;
+    return `${location.origin}/secret/${id}#v${gc.version}:${gc.exportKeyB64(keyBytes)}`;
   }
 
   // buildManageURL returns the sender's private manage link, with the manage

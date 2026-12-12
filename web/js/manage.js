@@ -126,8 +126,6 @@
   }
 
   function start() {
-    // Development builds only: web/dev/js/preview.js defines the hook.
-    if (window.gonePreview && window.gonePreview.manage(view, api)) return;
     window.addEventListener('hashchange', onHashChange);
     setUp();
   }

@@ -5,7 +5,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
 // CreateSecret validates inputs, assigns a new ID and manage token, determines
@@ -22,7 +22,7 @@ import (
 //
 // Returns the new secret's ID, expiry, and manage token, or
 // domain.ErrTTLInvalid, ErrSizeExceeded, domain.ErrInvalidVersion,
-// domain.ErrInvalidNonce, ErrPassphraseRequired, or a storage error.
+// domain.ErrInvalidNonce, or a storage error.
 func (s *Service) CreateSecret(ctx context.Context, ct io.Reader, size int64, version uint8, nonce string, ttl time.Duration) (Created, error) {
 	if err := s.validateCreateSecretRequest(size, version, nonce, ttl); err != nil {
 		return Created{}, err
@@ -54,7 +54,7 @@ func (s *Service) CreateSecret(ctx context.Context, ct io.Reader, size int64, ve
 //
 // Returns the public validation error for the first invalid input.
 func (s *Service) validateCreateSecretRequest(size int64, version uint8, nonce string, ttl time.Duration) error {
-	if err := validateTTL(ttl, s.MinTTL, s.MaxTTL); err != nil {
+	if ttl != TTL {
 		return domain.ErrTTLInvalid
 	}
 	if size <= 0 || size > s.MaxBytes {
@@ -62,9 +62,6 @@ func (s *Service) validateCreateSecretRequest(size int64, version uint8, nonce s
 	}
 	if err := domain.ValidateProtocol(version, nonce); err != nil {
 		return err
-	}
-	if s.RequirePassphrase && version == domain.ProtocolV1 {
-		return ErrPassphraseRequired
 	}
 	return nil
 }

@@ -1,4 +1,4 @@
-/* Reusable controls: fields and wells, files, meter, segmented control,
+/* Reusable controls: fields and wells, files, meter,
    buttons, callouts, lifecycle rail, link box, secret panel, facts. */
 .form {
   display: grid;
@@ -215,71 +215,6 @@ textarea:focus-visible,
 .meter.over .meter-row {
   color: var(--danger);
   font-weight: 500;
-}
-
-/* Segmented control: a glass track; the chosen option is a raised lens. */
-.seg {
-  border: 0;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
-}
-
-.seg legend {
-  float: left;
-  width: 100%;
-  padding: 0;
-  margin-bottom: var(--space-2);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-/* Options share the row, each at least as wide as its label, and wrap to a
-   second row when a longer language needs the room. */
-.seg-track {
-  clear: both;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  padding: 4px;
-  margin-bottom: var(--space-2);
-  background: var(--well);
-  border: 1px solid var(--well-edge);
-  border-radius: 1.6rem;
-  box-shadow: inset 0 1px 2px var(--well-shade);
-}
-
-.seg label {
-  display: grid;
-  flex: 1 0 auto;
-  place-items: center;
-  min-height: 2.625rem;
-  padding: 0 0.25rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-ink-2);
-  white-space: nowrap;
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  transition: color 0.25s, background-color 0.25s, box-shadow 0.25s;
-}
-
-.seg label:hover {
-  color: var(--color-ink);
-}
-
-.seg input:checked + label {
-  color: var(--color-ink);
-  background: var(--lens);
-  border-color: var(--edge);
-  box-shadow: inset 0 1px 0 var(--spec), 0 4px 14px -6px var(--shadow);
-}
-
-.seg input:focus-visible + label {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
 }
 
 /* Buttons */
@@ -928,24 +863,6 @@ textarea:focus-visible,
   padding-bottom: 1.25rem;
 }
 
-/* A required passphrase: the disclosure body, always shown, under a note */
-.pass-required > .hint {
-  margin: 0;
-  padding-block: 1rem 0.75rem;
-}
-
-/* Sign-in required (GONE_AUTH): replaces a create form for a visitor the
-   operator's proxy hasn't signed in. */
-.signin {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.signin h2 {
-  margin: 0;
-  font-size: 1.125rem;
-}
-
 /* Delete zone and its inline confirm */
 .zone {
   display: grid;
@@ -973,12 +890,6 @@ textarea:focus-visible,
 }
 
 @media (forced-colors: active) {
-  .seg input:checked + label {
-    forced-color-adjust: none;
-    background: Highlight;
-    color: HighlightText;
-  }
-
   .life .is-now {
     border-top-color: Highlight;
   }
@@ -988,10 +899,6 @@ textarea:focus-visible,
   .life {
     grid-template-columns: 1fr 1fr;
     row-gap: var(--space-4);
-  }
-
-  .seg label {
-    font-size: 0.8125rem;
   }
 
   .actions .btn {
@@ -1006,14 +913,5 @@ textarea:focus-visible,
 
   .btn-qr .qr-label {
     display: none;
-  }
-}
-
-/* The narrowest phones: tighter options so a full set of durations fits on
-   one row in longer languages. */
-@media (max-width: 24rem) {
-  .seg label {
-    padding: 0 0.15rem;
-    font-size: 0.8125rem;
   }
 }

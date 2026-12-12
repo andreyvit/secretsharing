@@ -4,10 +4,9 @@ import (
 	"html/template"
 	"net/http"
 	"path"
-	"sort"
 	"strings"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/envelope"
 )
 
 // IndexRenderer abstracts template execution for easier testing.
@@ -25,27 +24,10 @@ func (tr TemplateRenderer) Execute(w http.ResponseWriter, data any) error {
 	return tr.T.Execute(w, data)
 }
 
-// IndexView supplies dynamic config values to the compose templates. Sizes
-// and durations are raw numbers; the templates format them for the locale.
+// IndexView supplies dynamic config values to the compose templates.
 type IndexView struct {
-	MaxBytes          int64
-	MinTTLSeconds     int
-	MaxTTLSeconds     int
-	TTLOptions        []TTLOptionView
-	RequirePassphrase bool   // the send form must collect a passphrase
-	MaxFiles          int    // files a secret or reply may carry; 0 hides file inputs
-	NeedsSignIn       bool   // show the sign-in view instead of the form
-	SignInURL         string // the sign-in button's target; "" shows no button
-}
-
-// TTLOptionView is the subset of a domain TTLOption needed by the template.
-// Label is the canonical value submitted to the API, DurationSeconds is shown
-// in the visitor's language and provided for client-side scripting, and
-// Default marks the preselected option.
-type TTLOptionView struct {
-	Label           string
-	DurationSeconds int
-	Default         bool
+	MaxBytes int64
+	MaxFiles int // files a secret or reply may carry
 }
 
 // handleIndex renders the root HTML page.
@@ -60,49 +42,14 @@ func (h *Handler) handleIndex(w http.ResponseWriter, r *http.Request) {
 	}
 	// Standard HTML + no-store headers applied via shared helper.
 	view := h.indexView()
-	view.NeedsSignIn, view.SignInURL = h.needsSignIn(r, "/")
 	renderTemplate(w, r, h.IndexTmpl, view)
 }
 
-// indexView builds the size and TTL values shared by the pages with a
-// compose form (send, request, and reply).
-//
-// Returns the view.
 func (h *Handler) indexView() IndexView {
-	view := IndexView{
-		MaxBytes:          h.MaxBody,
-		MinTTLSeconds:     int(h.MinTTL.Seconds()),
-		MaxTTLSeconds:     int(h.MaxTTL.Seconds()),
-		RequirePassphrase: h.RequirePassphrase,
-		MaxFiles:          h.MaxFiles,
+	return IndexView{
+		MaxBytes: h.MaxBody,
+		MaxFiles: envelope.MaxFiles,
 	}
-	view.TTLOptions = ttlOptionViews(h.TTLOptions)
-	return view
-}
-
-// ttlOptionViews converts TTL options to template views sorted shortest
-// first, marking the shortest option as the default selection: a one-time
-// secret should not outlive its need by default, and the sender can widen it.
-//
-// Parameters:
-//   - opts: the configured TTL options; the slice is not modified.
-//
-// Returns:
-//   - []TTLOptionView: the sorted views, or nil when opts is empty.
-func ttlOptionViews(opts []domain.TTLOption) []TTLOptionView {
-	if len(opts) == 0 {
-		return nil
-	}
-	tmp := make([]domain.TTLOption, len(opts))
-	copy(tmp, opts)
-	sort.SliceStable(tmp, func(i, j int) bool { return tmp[i].Duration < tmp[j].Duration })
-	views := make([]TTLOptionView, 0, len(tmp))
-	for _, opt := range tmp {
-		sec := int(opt.Duration.Seconds())
-		views = append(views, TTLOptionView{Label: opt.Label, DurationSeconds: sec})
-	}
-	views[0].Default = true
-	return views
 }
 
 // staticTypes pins Content-Type for asset extensions that the platform MIME

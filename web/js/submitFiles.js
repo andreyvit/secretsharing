@@ -16,9 +16,8 @@
 
   // create wires a file selection to the given elements.
   //
-  // opts: {form, input, dropZone, listEl, disabled, isBusy(), onAdd(),
-  // onChange()}. disabled (the operator turned files off) ignores drops while
-  // still stopping the browser from opening the dropped file.
+  // opts: {form, input, dropZone, listEl, isBusy(), onAdd(),
+  // onChange()}.
   // Returns {files(), metas(), count(), add(list), remove(i), clear(), render()}.
   function create(opts) {
     const form = opts.form;
@@ -61,7 +60,7 @@
     }
 
     function add(list) {
-      if (isBusy() || !list || opts.disabled) return;
+      if (isBusy() || !list) return;
       drop.addUnique(selected, list);
       if (input) input.value = '';
       onAdd();

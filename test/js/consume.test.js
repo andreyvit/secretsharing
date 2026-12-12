@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { fakeResponse, installFetch } = require('./fakes');
-const { ID, VALID_FRAG, BASE, KDF_WAIT, PASS, boot, sealed, sealedV2, typePass, disabled, reset, load, waitFor } = require('./consumeHarness');
+const { ID, VALID_FRAG, BASE, boot, sealed, disabled, reset, load, waitFor } = require('./consumeHarness');
 
 test('does nothing without dependencies or the consume page', (t) => {
   reset();
@@ -33,19 +33,6 @@ test('production ignores ?preview=secret: nothing is rendered or fetched', (t) =
   assert.equal(calls.length, 0);
 });
 
-test('development preview hook shows sample or custom text without fetching', (t) => {
-  const calls = installFetch([]);
-  const modules = ['consumeApi', 'consumeView', 'dev/preview', 'consume'];
-  const a = boot(t, BASE + 'x?preview=secret', { modules });
-  assert.match(a.$('secret-output').textContent, /preview of a decrypted secret/);
-  assert.equal(a.$('view-revealed').hidden, false);
-  const b = boot(t, BASE + 'x?preview=secret&text=hi%20there', { modules });
-  assert.equal(b.$('secret-output').textContent, 'hi there');
-  const c = boot(t, BASE + 'x?preview=other', { modules });
-  assert.equal(c.$('view-revealed').hidden, true);
-  assert.equal(calls.length, 0);
-});
-
 test('fragment and id problems show the Open page, then explain on Open without fetching', (t) => {
   const calls = installFetch([]);
   const BAD = /everything after the #/;
@@ -55,7 +42,7 @@ test('fragment and id problems show the Open page, then explain on Open without 
     [BASE + ID + '#v1:bad+chars/xx', BAD],
     [BASE + ID + '#v1:' + 'A'.repeat(42) + 'B', BAD],
     [BASE + ID + '#v01:' + 'A'.repeat(43), BAD],
-    [BASE + ID + '#v3:' + 'A'.repeat(43), /newer version of Gone/],
+    [BASE + ID + '#v3:' + 'A'.repeat(43), /newer version of Secret Sharing/],
     [BASE + 'not-an-id' + VALID_FRAG, /isn\u2019t valid/]
   ];
   for (const [url, want] of cases) {
@@ -178,92 +165,6 @@ test('a malformed envelope is reported and not acknowledged', async (t) => {
   assert.equal(calls.length, 1);
 });
 
-test('a v2 link asks for the passphrase and retries a wrong one without fetching again', async (t) => {
-  const s = await sealedV2('v2 secret');
-  const calls = installFetch([s.get, () => fakeResponse({ status: 204 })]);
-  const { $, env, logs, open } = boot(t, BASE + ID + s.frag);
-  assert.equal($('open-pass-field').hidden, false);
-  assert.equal($('open-pass-warn').hidden, false);
-  assert.ok(disabled($));
-  open();
-  assert.equal(env.document.activeElement, $('open-passphrase'));
-  assert.equal(calls.length, 0);
-
-  typePass($, 'wrong horse');
-  assert.equal(disabled($), false);
-  open();
-  await waitFor(() => logs.error.length > 0, KDF_WAIT);
-  assert.equal($('consume-error-text').textContent, 'That passphrase didn\u2019t work. The secret is already gone from the server, and this browser holds the only copy, still encrypted. Check the passphrase and try again here: closing or leaving this page destroys the secret for good.');
-  assert.equal($('open-passphrase').getAttribute('aria-invalid'), 'true');
-  assert.equal($('open-secret').textContent, 'Try again');
-  assert.equal(disabled($), false);
-  assert.equal(calls.length, 1);
-
-  typePass($, PASS);
-  assert.equal($('open-passphrase').getAttribute('aria-invalid'), 'false');
-  open();
-  assert.equal($('consume-status').textContent, 'Unlocking\u2026');
-  await waitFor(() => calls.length === 2, KDF_WAIT);
-  assert.equal(calls[1].init.method, 'DELETE');
-  assert.equal($('secret-output').textContent, 'v2 secret');
-  assert.equal($('open-passphrase').value, '');
-  env.windowListeners.pagehide();
-  // Leaving takes the secret off the page: a restore from the back-forward
-  // cache shows the gone view, not the text.
-  assert.equal($('view-revealed').hidden, true);
-  assert.equal($('view-gone').hidden, false);
-  assert.equal($('secret-output').textContent, '');
-});
-
-test('a damaged v2 header is final and erases the download', async (t) => {
-  const s = await sealedV2('x', true);
-  const calls = installFetch([s.get]);
-  const { $, logs, open } = boot(t, BASE + ID + s.frag);
-  typePass($, PASS);
-  open();
-  await waitFor(() => logs.error.length > 0, KDF_WAIT);
-  assert.match($('consume-error-text').textContent, /contents are damaged/);
-  assert.ok(disabled($));
-  assert.equal($('open-passphrase').readOnly, true);
-  open();
-  assert.equal(calls.length, 1);
-});
-
-test('leaving the page erases a download held for a passphrase retry', async (t) => {
-  const s = await sealedV2('x');
-  const calls = installFetch([s.get]);
-  const { $, env, logs, open } = boot(t, BASE + ID + s.frag);
-  typePass($, 'wrong horse');
-  open();
-  await waitFor(() => logs.error.length > 0, KDF_WAIT);
-  env.windowListeners.pagehide();
-  assert.match($('consume-error-text').textContent, /You left this page/);
-  assert.ok(disabled($));
-  assert.equal($('open-passphrase').value, '');
-  typePass($, PASS);
-  open();
-  assert.equal(calls.length, 1);
-  env.windowListeners.pagehide();
-});
-
-test('leaving the page mid-retry erases the download and ignores the outcome', async (t) => {
-  const s = await sealedV2('x');
-  const calls = installFetch([s.get]);
-  const { $, env, logs, open } = boot(t, BASE + ID + s.frag);
-  typePass($, 'wrong horse');
-  open();
-  await waitFor(() => logs.error.length > 0, KDF_WAIT);
-  typePass($, PASS);
-  open();
-  env.windowListeners.pagehide();
-  await waitFor(() => !$('open-secret').hasAttribute('aria-busy'), KDF_WAIT);
-  assert.match($('consume-error-text').textContent, /You left this page/);
-  assert.equal(logs.error.length, 1);
-  assert.ok(disabled($));
-  assert.equal($('view-revealed').hidden, true);
-  assert.equal(calls.length, 1);
-});
-
 test('an insecure page without WebCrypto locks Open before fetching', (t) => {
   const calls = installFetch([]);
   const real = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
@@ -318,19 +219,6 @@ test('a link pasted into the tab recovers the incomplete-link page, once', async
   assert.equal(calls.length, 2);
 });
 
-test('a pasted v2 link recovers the page and asks for the passphrase', async (t) => {
-  const s = await sealedV2('v2 pasted');
-  installFetch([s.get, () => fakeResponse({ status: 204 })]);
-  const { $, env, open } = boot(t, BASE + ID);
-  globalThis.location.hash = s.frag;
-  env.windowListeners.hashchange();
-  assert.equal($('open-pass-field').hidden, false);
-  typePass($, PASS);
-  open();
-  await waitFor(() => $('view-revealed').hidden === false, KDF_WAIT);
-  assert.equal($('secret-output').textContent, 'v2 pasted');
-});
-
 test('a link pasted into an insecure page does not unlock Open', (t) => {
   installFetch([]);
   const real = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
@@ -357,45 +245,6 @@ test('the key leaves the address bar once read; a reload says the link is incomp
   assert.match(b.$('consume-error-text').textContent, /everything after the #/);
   assert.ok(disabled(b.$));
   assert.equal(calls.length, 2);
-});
-
-test('a download held for a passphrase retry warns before the page is left', async (t) => {
-  const s = await sealedV2('guarded');
-  installFetch([s.get, () => fakeResponse({ status: 204 })]);
-  const { $, env, logs, open } = boot(t, BASE + ID + s.frag);
-  const leave = () => {
-    const ev = { preventDefault() { this.prevented = true; } };
-    env.windowListeners.beforeunload(ev);
-    return ev;
-  };
-  typePass($, 'wrong horse');
-  open();
-  await waitFor(() => logs.error.length > 0, KDF_WAIT);
-  const armed = leave();
-  assert.equal(armed.prevented, true);
-  assert.equal(armed.returnValue, '');
-
-  typePass($, PASS);
-  open();
-  await waitFor(() => $('view-revealed').hidden === false, KDF_WAIT);
-  assert.equal(leave().prevented, undefined);
-  env.windowListeners.pagehide();
-});
-
-test('the retry guard drops once the download is erased on pagehide', async (t) => {
-  const s = await sealedV2('x');
-  installFetch([s.get]);
-  const { $, env, logs, open } = boot(t, BASE + ID + s.frag);
-  typePass($, 'wrong horse');
-  open();
-  await waitFor(() => logs.error.length > 0, KDF_WAIT);
-  const ev = { preventDefault() { this.prevented = true; } };
-  env.windowListeners.beforeunload(ev);
-  assert.equal(ev.prevented, true);
-  env.windowListeners.pagehide();
-  const after = { preventDefault() { this.prevented = true; } };
-  env.windowListeners.beforeunload(after);
-  assert.equal(after.prevented, undefined);
 });
 
 test('a rate-limited claim leaves Open usable, with no automatic retry, and works later', async (t) => {

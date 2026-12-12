@@ -8,14 +8,11 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-	"time"
 
-	"github.com/haukened/gone/v3/internal/brand"
-	"github.com/haukened/gone/v3/internal/config"
-	"github.com/haukened/gone/v3/internal/domain"
-	"github.com/haukened/gone/v3/internal/envelope"
-	"github.com/haukened/gone/v3/internal/store/sqlite"
-	wembed "github.com/haukened/gone/v3/web"
+	"github.com/andreyvit/secretsharing/internal/brand"
+	"github.com/andreyvit/secretsharing/internal/config"
+	"github.com/andreyvit/secretsharing/internal/store/sqlite"
+	wembed "github.com/andreyvit/secretsharing/web"
 )
 
 var (
@@ -119,9 +116,7 @@ func pageRouterWith(t *testing.T, adjust func(*config.Config)) http.Handler {
 	if err != nil {
 		t.Fatalf("sqlite init: %v", err)
 	}
-	cfg := &config.Config{MaxBytes: 2048, MinTTL: time.Minute, MaxTTL: time.Hour, MaxFiles: envelope.MaxFiles, TTLOptions: []domain.TTLOption{
-		{Duration: time.Minute, Label: "1m"}, {Duration: time.Hour, Label: "1h"},
-	}}
+	cfg := &config.Config{MaxBytes: 2048}
 	if adjust != nil {
 		adjust(cfg)
 	}

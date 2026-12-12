@@ -18,10 +18,10 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/config"
-	"github.com/haukened/gone/v3/internal/httpx"
-	"github.com/haukened/gone/v3/internal/store"
-	wembed "github.com/haukened/gone/v3/web"
+	"github.com/andreyvit/secretsharing/internal/config"
+	"github.com/andreyvit/secretsharing/internal/httpx"
+	"github.com/andreyvit/secretsharing/internal/store"
+	wembed "github.com/andreyvit/secretsharing/web"
 )
 
 // freeAddr returns a loopback address with a currently unused port.
@@ -134,7 +134,7 @@ func TestReadinessCheck(t *testing.T) {
 // template and reports readiness.
 func TestBuildHandler_NilErrorPage(t *testing.T) {
 	db, idx, blobDir := testStorage(t)
-	cfg := &config.Config{MaxBytes: 1024, MinTTL: time.Minute, MaxTTL: time.Hour}
+	cfg := &config.Config{MaxBytes: 1024}
 	tmpls := &templates{
 		index:  httpx.LocalizedTemplate{"en": template.Must(template.New("index").Parse("i"))},
 		about:  httpx.LocalizedTemplate{"en": template.Must(template.New("about").Parse("a"))},

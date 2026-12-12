@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/config"
-	"github.com/haukened/gone/v3/internal/domain"
-	"github.com/haukened/gone/v3/internal/envelope"
-	"github.com/haukened/gone/v3/internal/httpx"
+	"github.com/andreyvit/secretsharing/internal/config"
+	"github.com/andreyvit/secretsharing/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/envelope"
+	"github.com/andreyvit/secretsharing/internal/httpx"
 )
 
 // TestReplyRowsUnreachableThroughSecretRoute checks that a request's reply,
@@ -65,7 +65,7 @@ func TestShortBodyIs400(t *testing.T) {
 			req.Header.Set("Content-Length", strconv.FormatInt(size, 10))
 			req.Header.Set("X-Gone-Version", "1")
 			req.Header.Set("X-Gone-Nonce", domain.EncodeB64URL(make([]byte, domain.NonceSize)))
-			req.Header.Set("X-Gone-TTL", "5m")
+			req.Header.Set("X-Gone-TTL", "168h")
 			rr := httptest.NewRecorder()
 			h.ServeHTTP(rr, req)
 			if rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), `"short body"`) {

@@ -86,7 +86,7 @@ func Test_parseSecretHeaders(t *testing.T) {
 		{"dup ttl", [][2]string{{"X-Gone-Version", "1"}, {"X-Gone-Nonce", nonce}, {"X-Gone-TTL", "5m"}, {"X-Gone-TTL", "1h"}}, "missing required headers"},
 		{"version too big", [][2]string{{"X-Gone-Version", "9999"}, {"X-Gone-Nonce", nonce}, {"X-Gone-TTL", "5m"}}, "invalid version"},
 		{"version leading zero", [][2]string{{"X-Gone-Version", "01"}, {"X-Gone-Nonce", nonce}, {"X-Gone-TTL", "5m"}}, "invalid version"},
-		{"ok v2", [][2]string{{"X-Gone-Version", "2"}, {"X-Gone-Nonce", nonce}, {"X-Gone-TTL", "5m"}}, ""},
+		{"unsupported v2", [][2]string{{"X-Gone-Version", "2"}, {"X-Gone-Nonce", nonce}, {"X-Gone-TTL", "5m"}}, "invalid version"},
 		{"version unsupported", [][2]string{{"X-Gone-Version", "3"}, {"X-Gone-Nonce", nonce}, {"X-Gone-TTL", "5m"}}, "invalid version"},
 		{"version signed", [][2]string{{"X-Gone-Version", "+1"}, {"X-Gone-Nonce", nonce}, {"X-Gone-TTL", "5m"}}, "invalid version"},
 		{"nonce short", [][2]string{{"X-Gone-Version", "1"}, {"X-Gone-Nonce", "n"}, {"X-Gone-TTL", "5m"}}, "invalid nonce"},

@@ -43,11 +43,11 @@ test('creating a request saves the key here and shows the reply link', async (t)
   b.$('request-label').value = '  Staging DB  ';
   submit(b);
   await waitFor(() => !b.$('view-created').hidden);
-  assert.equal(b.calls[0].init.headers['X-Gone-TTL'], '30m');
+  assert.equal(b.calls[0].init.headers['X-Gone-TTL'], '168h');
   const link = b.$('reply-link').value;
   assert.match(link, new RegExp(`^https://gone\\.test/reply/${ID}#v3:[A-Za-z0-9_-]{87}\\.${FILL}$`));
   assert.equal(b.$('created-open').href, `/request/${ID}`);
-  assert.equal(document.title, 'Gone · Request link ready');
+  assert.equal(document.title, 'Secret Sharing · Request link ready');
   const entry = await window.goneRequestStore.get(ID);
   assert.equal(entry.label, 'Staging DB');
   assert.equal(entry.manageToken, TOKEN);
@@ -73,10 +73,10 @@ test('a reply that arrives while the tab is hidden marks the title', async (t) =
   await new Promise((r) => setImmediate(r));
   submit(b);
   await waitFor(() => b.$('created-state').dataset.state === 'ready');
-  assert.equal(document.title, '\u25cf Reply ready \u00b7 Gone \u00b7 Request link ready');
+  assert.equal(document.title, '\u25cf Reply ready \u00b7 Secret Sharing \u00b7 Request link ready');
   document.visibilityState = 'visible';
   document.dispatch('visibilitychange');
-  assert.equal(document.title, 'Gone \u00b7 Request link ready');
+  assert.equal(document.title, 'Secret Sharing \u00b7 Request link ready');
 });
 
 test('a created request that is gone says so', async (t) => {

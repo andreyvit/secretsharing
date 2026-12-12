@@ -52,7 +52,7 @@ test('show fills the link and expiry, swaps views and focuses the heading', () =
   assert.ok(p.expiry.textContent.length > 0);
   assert.equal(p.compose.hidden, true);
   assert.equal(p.view.hidden, false);
-  assert.equal(p.env.document.title, 'Gone \u00b7 Your link is ready');
+  assert.equal(p.env.document.title, 'Secret Sharing \u00b7 Your link is ready');
   assert.equal(p.env.document.activeElement, p.heading);
 });
 

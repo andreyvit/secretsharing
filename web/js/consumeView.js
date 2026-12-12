@@ -7,7 +7,7 @@
   const status = window.goneConsumeViewStatus;
   const messages = window.goneConsumeViewMessages;
   const finalView = window.goneConsumeViewFinal;
-  if (!ctx || !ctx.pass || !status || !messages || !finalView) return;
+  if (!ctx || !status || !messages || !finalView) return;
 
   window.goneConsumeView = Object.freeze({
     present: Boolean(ctx.byId('view-open')),
@@ -20,12 +20,6 @@
     disableOpen: status.disableOpen,
     enableOpen: status.enableOpen,
     onOpen: messages.onOpen,
-    showPassphrase: ctx.pass.show,
-    passphrase: ctx.pass.value,
-    passphraseMissing: ctx.pass.missing,
-    focusPassphrase: ctx.pass.focus,
-    passphraseFailed: ctx.pass.failed,
-    clearPassphrase: ctx.pass.clear,
     showMessage: messages.showMessage,
     showDecoded: finalView.showDecoded,
     showGone: finalView.showGone,

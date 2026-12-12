@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
 // update regenerates test/vectors from the inputs below. Run:
@@ -36,8 +36,6 @@ func errCode(err error) string {
 		{ErrInvalidEnvelope, "invalid_envelope"},
 		{domain.ErrInvalidVersion, "unsupported_version"},
 		{ErrInvalidFragment, "invalid_fragment"},
-		{ErrMalformed, "malformed"},
-		{ErrInvalidPassphrase, "invalid_passphrase"},
 		{ErrDecrypt, "decrypt"},
 		{ErrInvalidKey, "invalid_key"},
 	}
@@ -103,11 +101,9 @@ func marshalVector(t *testing.T, v any) []byte {
 func TestVectors(t *testing.T) {
 	files := map[string]any{
 		"aead_v1.json":        buildAEAD(t),
-		"aead_v2.json":        buildAEADV2(t),
 		"aead_v3.json":        buildAEADV3(t),
 		"envelope_gone2.json": envelopeVectors{Description: "GONE2 plaintext; binary fields are hex", Pack: buildPack(), Unpack: buildUnpack()},
 		"fragment_v1.json":    buildFragments(fragmentInputs()),
-		"fragment_v2.json":    buildFragments(fragmentV2Inputs()),
 		"fragment_v3.json":    buildReplyFragments(fragmentV3Inputs(t)),
 		"sanitize.json":       buildSanitize(),
 		"server_headers.json": buildServer(),

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/store"
+	"github.com/andreyvit/secretsharing/internal/store"
 )
 
 type sqliteClaimWindow struct {

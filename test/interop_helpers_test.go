@@ -2,68 +2,83 @@ package integration_test
 
 import (
 	"bytes"
-	"context"
-	"encoding/base64"
 	"os"
-	"path/filepath"
+	"os/exec"
 	"testing"
-	"time"
-
-	"github.com/haukened/gone/v3/internal/client"
-	"github.com/haukened/gone/v3/internal/envelope"
 )
 
-// uploadSealed uploads a browser-sealed payload over the real API and
-// returns its share link.
-//
-// Parameters:
-//   - t: the test.
-//   - api: API client for the server.
-//   - origin: server origin for the link.
-//   - sealed: the bridge's seal reply.
-//
-// Returns the share link.
-func uploadSealed(t *testing.T, api *client.Client, origin string, sealed jsMsg) string {
-	t.Helper()
-	res, err := api.Create(context.Background(), client.CreateRequest{
-		Version: sealed.Version, Nonce: sealed.Nonce, TTL: time.Hour, Body: sealed.Body,
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	key, err := base64.RawURLEncoding.DecodeString(sealed.Key)
-	if err != nil {
-		t.Fatal(err)
-	}
-	frag, err := envelope.NewFragment(sealed.Version, key)
-	if err != nil {
-		t.Fatal(err)
-	}
-	link, err := envelope.NewLink(origin, res.ID, frag)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return link.String()
+func withByte(b []byte, i int, v byte) []byte { c := bytes.Clone(b); c[i] = v; return c }
+
+type jsFile struct {
+	Name string `json:"name"`
+	Type string `json:"type"`
+	Data []byte `json:"data"`
 }
 
-// assertFilesOnDisk checks that each file was saved in dir with its data.
+// jsMsg is the interop bridge's request and reply shape (test/interop/interop.js).
+type jsMsg struct {
+	Op      string   `json:"op,omitempty"`
+	Message string   `json:"message,omitempty"`
+	Files   []jsFile `json:"files,omitempty"`
+	Version uint8    `json:"version,omitempty"`
+	Key     string   `json:"key,omitempty"`
+	Nonce   []byte   `json:"nonce,omitempty"`
+	Body    []byte   `json:"body,omitempty"`
+	Private string   `json:"private,omitempty"`
+}
+
+// interopCase is one message shape exercised in both directions.
+type interopCase struct {
+	name    string
+	message string
+	files   []jsFile
+}
+
+var interopCases = []interopCase{
+	{name: "v1 text", message: "hello across implementations ✓"},
+	{name: "v1 files", message: "two files", files: []jsFile{
+		{Name: "a.txt", Type: "text/plain", Data: []byte("alpha")},
+		{Name: "b.bin", Type: "application/octet-stream", Data: []byte{0, 1, 2, 255}},
+	}},
+}
+
+// requireNode returns the node binary, skipping the test when it is absent
+// unless GONE_REQUIRE_NODE=1 (set in CI) makes that a failure.
 //
 // Parameters:
 //   - t: the test.
-//   - dir: output directory.
-//   - files: expected files.
-func assertFilesOnDisk(t *testing.T, dir string, files []jsFile) {
+//
+// Returns:
+//   - string: path to node.
+func requireNode(t *testing.T) string {
 	t.Helper()
-	for _, f := range files {
-		data, err := os.ReadFile(filepath.Join(dir, f.Name)) // #nosec G304 -- test temp dir
-		if err != nil || !bytes.Equal(data, f.Data) {
-			t.Fatalf("%s: %q %v", f.Name, data, err)
+	node, err := exec.LookPath("node")
+	if err != nil {
+		if os.Getenv("GONE_REQUIRE_NODE") == "1" {
+			t.Fatal("node is required (GONE_REQUIRE_NODE=1)")
 		}
+		t.Skip("node not installed")
 	}
+	return node
 }
 
-// assertPayload compares a browser-opened payload with the case sent.
+// bridge runs one request through the browser code via the interop script.
 //
+// Parameters:
+//   - t: the test.
+//   - req: the request.
+//
+// Returns:
+//   - jsMsg: the decoded reply.
+func bridge(t *testing.T, req jsMsg) jsMsg {
+	t.Helper()
+	var reply jsMsg
+	if code := runBridge(t, req, &reply); code != "" {
+		t.Fatalf("interop %s: %s", req.Op, code)
+	}
+	return reply
+}
+
 // Parameters:
 //   - t: the test.
 //   - got: the bridge's open reply.

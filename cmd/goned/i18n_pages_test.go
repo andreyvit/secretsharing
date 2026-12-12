@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/i18n"
+	"github.com/andreyvit/secretsharing/internal/i18n"
 )
 
 // i18nPagePaths are every page, rendered in each locale.
@@ -128,7 +128,7 @@ var (
 // untranslatedAllowed are the visible words that stay as they are in every
 // language: the brand (and the wordmark's "one" after its G mark), the
 // version, and the QR and language-code labels.
-var untranslatedAllowed = map[string]bool{"Gone": true, "one": true, "test": true, "QR": true, "EN": true}
+var untranslatedAllowed = map[string]bool{"Gone": true, "Secret": true, "Sharing": true, "test": true, "QR": true, "EN": true}
 
 // TestPages_PseudoLocaleCoversAllText renders every page in the
 // pseudo-locale, where every translated letter is accented: any plain ASCII
@@ -143,7 +143,6 @@ func TestPages_PseudoLocaleCoversAllText(t *testing.T) {
 	}{
 		{"default", pageRouter(t), ""},
 		{"branded", pageRouterWith(t, brandAll(t)), testBrandName},
-		{"sign-in", pageRouterWith(t, signInConfig("/login")), ""},
 	}
 	for _, run := range runs {
 		allowed := func(w string) bool { return untranslatedAllowed[w] || strings.Contains(run.operator, w) }

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
 // fixedClock implements Clock by returning one fixed instant.
@@ -175,8 +175,6 @@ func newServiceTestSubject(store SecretStore, now time.Time) *Service {
 		Store:      store,
 		Clock:      fixedClock{now: now},
 		MaxBytes:   100,
-		MinTTL:     time.Minute,
-		MaxTTL:     5 * time.Minute,
 		ClaimLease: DefaultClaimLease,
 	}
 }

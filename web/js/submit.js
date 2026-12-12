@@ -15,6 +15,4 @@
   ctx.form.addEventListener('submit', window.goneSubmitRun.handleSubmit);
   ctx.els.textarea.addEventListener('input', state.updateMeter);
   state.selection.render();
-  // Development builds only: web/dev/js/preview.js defines the hook.
-  if (window.gonePreview) window.gonePreview.submit(ctx);
 })();

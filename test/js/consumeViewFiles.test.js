@@ -83,7 +83,7 @@ test('showGone switches to the gone view', (t) => {
   view.showGone();
   assert.equal($('view-open').hidden, true);
   assert.equal($('view-gone').hidden, false);
-  assert.equal(env.document.title, 'Gone \u00b7 This secret is gone');
+  assert.equal(env.document.title, 'Secret Sharing \u00b7 This secret is gone');
   assert.equal(env.document.activeElement, $('gone-heading'));
 });
 
@@ -105,6 +105,4 @@ test('cleanup removes the file list and forgets the files', (t) => {
   const ev = { preventDefault() { this.prevented = true; } };
   view.guardUnload(ev);
   assert.equal(ev.prevented, undefined);
-  view.guardUnload(ev, true);
-  assert.equal(ev.prevented, true);
 });

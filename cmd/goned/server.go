@@ -11,17 +11,14 @@ import (
 	"os"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/app"
-	"github.com/haukened/gone/v3/internal/auth"
-	"github.com/haukened/gone/v3/internal/brand"
-	"github.com/haukened/gone/v3/internal/config"
-	"github.com/haukened/gone/v3/internal/httpx"
-	"github.com/haukened/gone/v3/internal/i18n"
-	"github.com/haukened/gone/v3/internal/janitor"
-	"github.com/haukened/gone/v3/internal/metrics"
-	"github.com/haukened/gone/v3/internal/store"
-	"github.com/haukened/gone/v3/internal/store/sqlite"
-	wembed "github.com/haukened/gone/v3/web"
+	"github.com/andreyvit/secretsharing/internal/app"
+	"github.com/andreyvit/secretsharing/internal/brand"
+	"github.com/andreyvit/secretsharing/internal/config"
+	"github.com/andreyvit/secretsharing/internal/httpx"
+	"github.com/andreyvit/secretsharing/internal/i18n"
+	"github.com/andreyvit/secretsharing/internal/janitor"
+	"github.com/andreyvit/secretsharing/internal/metrics"
+	"github.com/andreyvit/secretsharing/internal/store"
 )
 
 // shutdownTimeout bounds how long in-flight requests may take to finish once
@@ -33,24 +30,21 @@ const shutdownTimeout = 10 * time.Second
 // Parameters:
 //   - idx: metadata index for secrets.
 //   - blobs: filesystem storage for external payloads.
-//   - cfg: configuration supplying size, TTL, and claim limits and the
-//     passphrase policy.
+//   - cfg: configuration supplying size and claim limits.
 //   - clock: time source.
 //
 // Returns:
 //   - *app.Service: the configured service (Metrics left unset).
 func buildService(idx store.Index, blobs store.BlobStorage, cfg *config.Config, clock app.Clock) *app.Service {
 	st := store.New(idx, blobs, clock, cfg.InlineMaxBytes)
-	svc := &app.Service{Store: st, Clock: clock, MaxBytes: cfg.MaxBytes, MinTTL: cfg.MinTTL, MaxTTL: cfg.MaxTTL, ClaimLease: cfg.ClaimLease, RequirePassphrase: cfg.RequirePassphrase}
+	svc := &app.Service{Store: st, Clock: clock, MaxBytes: cfg.MaxBytes, ClaimLease: cfg.ClaimLease}
 	if _, ok := idx.(store.RequestIndex); ok {
 		svc.Requests = st
 	}
 	return svc
 }
 
-// buildHandler wires the HTTP handler with templates, static assets, TTL
-// options, the operator policy, sign-in, and a readiness probe. A signed
-// sign-in provider loads its keys only once serve calls Auth.Start.
+// buildHandler wires the HTTP handler with templates, static assets and a readiness probe.
 //
 // Parameters:
 //   - cfg: configuration supplying size and TTL limits and the policy.
@@ -77,13 +71,7 @@ func buildHandler(cfg *config.Config, svc *app.Service, db *sql.DB, blobDir stri
 	}
 	h.I18n = tmpls.bundle
 	h.Assets = http.FS(assets)
-	h.MinTTL = cfg.MinTTL
-	h.MaxTTL = cfg.MaxTTL
-	h.TTLOptions = cfg.TTLOptions
-	h.RequirePassphrase = cfg.RequirePassphrase
-	h.MaxFiles = cfg.MaxFiles
 	h.Brand = tmpls.brand
-	h.Auth = auth.New(cfg.AuthSettings(), cfg.TrustedPrefixes, nil)
 	return h
 }
 
@@ -146,93 +134,6 @@ func shutdownServer(srv *http.Server) error {
 	return srv.Shutdown(ctx)
 }
 
-// startMetrics initializes the metrics schema, starts the flush loop, and,
-// when enabled, starts the token-protected metrics listener.
-//
-// Parameters:
-//   - ctx: context for schema initialization, the flush loop, and the listener.
-//   - db: database the metrics manager persists to.
-//   - cfg: configuration supplying the metrics address and token.
-//   - sources: metrics computed at scrape time for /metrics.
-//
-// Returns:
-//   - *metrics.Manager: the started manager; the caller must Stop it.
-//   - error: non-nil if schema initialization fails.
-func startMetrics(ctx context.Context, db *sql.DB, cfg *config.Config, sources ...metrics.Source) (*metrics.Manager, error) {
-	mgr := metrics.New(db, metrics.Config{FlushInterval: 5 * time.Second, Logger: slog.Default()})
-	if err := mgr.InitSchema(ctx); err != nil {
-		return nil, err
-	}
-	mgr.Start(ctx)
-	if cfg.MetricsAddr != "" && cfg.MetricsToken == "" {
-		slog.Warn("metrics disabled: GONE_METRICS_ADDR set but GONE_METRICS_TOKEN is empty")
-	}
-	if !cfg.MetricsEnabled() {
-		return mgr, nil
-	}
-	srv := newMetricsServer(cfg.MetricsAddr, metrics.NewMux(mgr, cfg.MetricsToken, sources...))
-	go func() {
-		if err := listenAndServe(ctx, srv); err != nil {
-			slog.Error("metrics server error", "err", err)
-		}
-	}()
-	slog.Info("metrics server started", "addr", cfg.MetricsAddr)
-	return mgr, nil
-}
-
-// newMetricsServer builds the metrics listener's server with short timeouts and
-// the address-redacting error log.
-//
-// Parameters:
-//   - addr: listen address.
-//   - handler: the token-protected metrics mux.
-//
-// Returns:
-//   - *http.Server: the unstarted server.
-func newMetricsServer(addr string, handler http.Handler) *http.Server {
-	return &http.Server{
-		Addr:              addr,
-		Handler:           handler,
-		ErrorLog:          newErrorLog(),
-		ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout:       5 * time.Second,
-		WriteTimeout:      5 * time.Second,
-		IdleTimeout:       30 * time.Second,
-	}
-}
-
-// storageStats is the read-only counting the SQLite index provides.
-type storageStats interface {
-	Stats(ctx context.Context, now time.Time) (sqlite.Stats, error)
-}
-
-// storageSource reports live secrets, their total size, and open requests
-// on /metrics.
-//
-// Parameters:
-//   - idx: the index; one without Stats yields a nil source, which is skipped.
-//   - clock: time source deciding which rows are live.
-//
-// Returns:
-//   - metrics.Source: the storage gauges source, or nil.
-func storageSource(idx store.Index, clock app.Clock) metrics.Source {
-	st, ok := idx.(storageStats)
-	if !ok {
-		return nil
-	}
-	return func(ctx context.Context) ([]metrics.Metric, error) {
-		s, err := st.Stats(ctx, clock.Now())
-		if err != nil {
-			return nil, err
-		}
-		return []metrics.Metric{
-			{Name: "gone_secrets_stored", Help: "Live secrets, including request replies.", Value: float64(s.Secrets)},
-			{Name: "gone_secrets_stored_bytes", Help: "Total ciphertext size of live secrets, in bytes.", Value: float64(s.SecretBytes)},
-			{Name: "gone_requests_open", Help: "Secret requests waiting for a reply.", Value: float64(s.OpenRequests)},
-		}, nil
-	}
-}
-
 // components bundles the long-lived components assembled by run.
 type components struct {
 	cfg     *config.Config
@@ -256,7 +157,7 @@ func (c *components) serve(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	bundle, err := i18n.Load(c.assets, "messages", i18n.Options{Pseudo: wembed.Dev})
+	bundle, err := i18n.Load(c.assets, "messages", i18n.Options{})
 	if err != nil {
 		return fmt.Errorf("load translations: %w", err)
 	}
@@ -277,7 +178,6 @@ func (c *components) serve(ctx context.Context) error {
 	defer jan.Stop()
 
 	h := buildHandler(c.cfg, svc, c.db, c.blobDir, tmpls, c.assets)
-	h.Auth.Start(ctx)
 	applyRateLimits(ctx, h, c.cfg, c.mgr)
 	srv := newServer(c.cfg, h.Router())
 	slog.Info("starting server", "addr", c.cfg.Addr, "pid", os.Getpid())

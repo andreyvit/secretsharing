@@ -11,10 +11,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/haukened/gone/v3/internal/brand"
-	"github.com/haukened/gone/v3/internal/httpx"
-	"github.com/haukened/gone/v3/internal/i18n"
-	wembed "github.com/haukened/gone/v3/web"
+	"github.com/andreyvit/secretsharing/internal/brand"
+	"github.com/andreyvit/secretsharing/internal/httpx"
+	"github.com/andreyvit/secretsharing/internal/i18n"
 )
 
 // templates holds the page templates rendered by the HTTP handlers, each
@@ -87,7 +86,6 @@ func templateFuncs(fsys fs.FS, ver string) template.FuncMap {
 	return template.FuncMap{
 		"asset":   assets.url,
 		"version": func() string { return ver },
-		"dev":     func() bool { return wembed.Dev },
 		"args":    pairArgs,
 		"dur":     func(sec int, style string) i18n.Duration { return i18n.Duration{Seconds: int64(sec), Style: style} },
 		"bytes":   toBytes,

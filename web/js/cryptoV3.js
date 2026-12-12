@@ -5,10 +5,15 @@
 // goneCrypto.parseFragment keeps rejecting it; reply links have their own
 // parser here. Exposed as window.goneCryptoV3.
 (function cryptoV3Module() {
-  if (window.goneCryptoV3 || !window.goneCryptoCore || !window.goneCryptoEncoding || !window.goneCryptoV2Key) return;
+  if (window.goneCryptoV3 || !window.goneCryptoCore || !window.goneCryptoEncoding) return;
   const core = window.goneCryptoCore;
   const enc = window.goneCryptoEncoding;
-  const concat = window.goneCryptoV2Key.concat;
+  function concat(a, b) {
+    const out = new Uint8Array(a.length + b.length);
+    out.set(a);
+    out.set(b, a.length);
+    return out;
+  }
   const VERSION = 3;
   const PUBLIC_KEY_BYTES = 65;
   const TAG_BYTES = 16;

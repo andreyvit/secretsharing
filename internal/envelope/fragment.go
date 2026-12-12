@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
-// maxFragmentLen bounds fragment parsing work; v1 and v2 fragments are 46
+// maxFragmentLen bounds fragment parsing work; v1 fragments are 46
 // bytes.
 const maxFragmentLen = 512
 
@@ -23,7 +23,7 @@ type Fragment struct {
 //
 // Parameters:
 //   - version: protocol version; must be supported.
-//   - key: raw link key; exactly KeySize bytes for v1 and v2.
+//   - key: raw link key; exactly KeySize bytes for v1.
 //
 // Returns the fragment, domain.ErrInvalidVersion, or ErrInvalidKey.
 func NewFragment(version uint8, key []byte) (Fragment, error) {

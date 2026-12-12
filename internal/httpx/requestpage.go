@@ -19,7 +19,7 @@ func (h *Handler) handleRequestPage(w http.ResponseWriter, r *http.Request) {
 	h.serveIDPage(w, r, "/request/", h.RequestDetailTmpl, "request template unavailable")
 }
 
-// renderRequestPage renders /request with the configured TTL choices.
+// renderRequestPage renders /request.
 //
 // Parameters:
 //   - w: response writer.
@@ -30,7 +30,6 @@ func (h *Handler) renderRequestPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	view := h.indexView()
-	view.NeedsSignIn, view.SignInURL = h.needsSignIn(r, "/request")
 	renderTemplate(w, r, h.RequestTmpl, view)
 }
 

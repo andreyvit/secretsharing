@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/app"
-	"github.com/haukened/gone/v3/internal/httpx"
+	"github.com/andreyvit/secretsharing/internal/app"
+	"github.com/andreyvit/secretsharing/internal/httpx"
 )
 
 // TestClaimHeader_DuplicateRejected checks a repeated X-Gone-Claim is a 400 on

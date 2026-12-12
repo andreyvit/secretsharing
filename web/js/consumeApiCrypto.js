@@ -4,8 +4,6 @@
 (function consumeApiCryptoModule() {
   if (window.goneConsumeApiCrypto || !window.goneConsumeApiErrors || !window.goneCrypto) return;
   const errs = window.goneConsumeApiErrors;
-  const PASSPHRASE_ERROR = 'js.consume.passphrase';
-  const DAMAGED_ERROR = 'js.consume.damaged';
   const NONCE_BYTES = 12;
 
   function readNonce(resp, frag) {
@@ -34,32 +32,5 @@
     return plaintext;
   }
 
-  function v2Failure(e) {
-    if (e.code === 'decrypt' || e.code === 'invalid_passphrase') {
-      const err = errs.FetchError(PASSPHRASE_ERROR, true);
-      err.passphrase = true;
-      return err;
-    }
-    if (errs.isFetchError(e)) return e;
-    return errs.FetchError(e.code === 'malformed' ? DAMAGED_ERROR : errs.VERIFY_ERROR, false);
-  }
-
-  async function decryptV2(resp, ciphertext, frag, passphrase) {
-    try {
-      const nonce = readNonce(resp, frag);
-      const plaintext = await window.goneCrypto.decryptV2(ciphertext, nonce, frag.key, passphrase);
-      frag.key.fill(0);
-      ciphertext.fill(0);
-      return plaintext;
-    } catch (e) {
-      const err = v2Failure(e);
-      if (!err.passphrase) {
-        frag.key.fill(0);
-        ciphertext.fill(0);
-      }
-      throw err;
-    }
-  }
-
-  window.goneConsumeApiCrypto = Object.freeze({ decrypt: decrypt, decryptV2: decryptV2 });
+  window.goneConsumeApiCrypto = Object.freeze({ decrypt: decrypt });
 })();

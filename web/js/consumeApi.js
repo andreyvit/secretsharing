@@ -18,7 +18,6 @@
     registerReplyEndpoint: endpoint.registerReplyEndpoint,
     fetchWithRetry: fetching.fetchWithRetry,
     decrypt: cryptoApi.decrypt,
-    decryptV2: cryptoApi.decryptV2,
     acknowledge: ack.acknowledge
   });
 })();

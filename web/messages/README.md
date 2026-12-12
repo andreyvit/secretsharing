@@ -31,7 +31,6 @@ The files use the inlang message format.
 | secret | secreto | secret | Geheimnis | segredo |
 | link | enlace | lien | Link | link |
 | one-time link | enlace de un solo uso | lien à usage unique | Einmal-Link | link de uso único |
-| passphrase | frase de contraseña | phrase secrète | Passphrase | frase secreta |
 | request (a secret) | solicitud / pedir | demande / demander | Anfrage / erbitten | pedido / pedir |
 | manage link | enlace de gestión | lien de gestion | Verwaltungslink | link de gerenciamento |
 | sender | remitente | expéditeur | absendende Person | quem enviou |

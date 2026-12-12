@@ -11,11 +11,6 @@ function optionalNode(omit, id, tag, props, kids) {
 function openView(n, openLabel) {
   return n('view-open', 'div', {}, [
     n('open-heading', 'h1'),
-    n('open-pass-field', 'div', { hidden: true }, [
-      n('open-passphrase', 'input', { type: 'password' }),
-      n('open-pass-toggle', 'button', {}, [h('span', { textContent: 'Show' })])
-    ]),
-    n('open-pass-warn', 'p', { hidden: true }),
     n('open-secret', 'button', {}, [h('svg'), openLabel]),
     n('download-progress', 'progress', { hidden: true }),
     n('consume-status', 'span'),

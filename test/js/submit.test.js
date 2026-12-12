@@ -43,19 +43,6 @@ test('typing and attaching files update the meter and button', (t) => {
   assert.equal(b.$('size-warning-text').textContent, 'Too many files: remove 1 to stay within 10.');
 });
 
-test('the operator file limit caps or turns off attachments', (t) => {
-  const capped = boot(t, { dataset: { maxFiles: '2' } });
-  addFiles(capped, Array.from({ length: 3 }, (_, i) => new File(['x'], 'f' + i)));
-  assert.equal(capped.$('size-warning-text').textContent, 'Too many files: remove 1 to stay within 2.');
-  const off = boot(t, { dataset: { maxFiles: '0' } });
-  addFiles(off, [new File(['x'], 'a')]);
-  assert.equal(off.$('file-list').hidden, true);
-  assert.equal(off.blocked(), true);
-  const over = boot(t, { dataset: { maxFiles: '99' } });
-  addFiles(over, Array.from({ length: 11 }, (_, i) => new File(['x'], 'f' + i)));
-  assert.equal(over.$('size-warning-text').textContent, 'Too many files: remove 1 to stay within 10.');
-});
-
 test('submitting an empty or oversized form explains why', (t) => {
   const b = boot(t);
   assert.equal(submit(b).defaultPrevented, true);
@@ -90,7 +77,7 @@ test('successful submission encrypts, uploads and shows the share link', async (
 
   await waitFor(() => sent);
   assert.equal(FakeXHR.instances.length, 1);
-  assert.equal(sent.headers['X-Gone-TTL'], '1h');
+  assert.equal(sent.headers['X-Gone-TTL'], '168h');
   assert.equal(b.label.textContent, 'Uploading 0%');
   sent.upload.onprogress({ lengthComputable: true, loaded: 0, total: 0 });
   assert.equal(b.$('upload-progress').max, 1);
@@ -170,7 +157,7 @@ test('optional elements may be absent', async (t) => {
   FakeXHR.onSend = (x) => { sent = x; x.upload.onprogress({ lengthComputable: true, loaded: 0, total: 0 }); x.respond(500); };
   submit(b);
   await waitFor(() => b.logs.error.length >= 2);
-  assert.equal(sent.headers['X-Gone-TTL'], '');
+  assert.equal(sent.headers['X-Gone-TTL'], '168h');
   assert.equal(b.btn.hasAttribute('aria-busy'), false);
 });
 
@@ -231,20 +218,6 @@ test('production ignores ?preview=result: no result panel is shown', (t) => {
   assert.equal(window.gonePreview, undefined);
   assert.equal(b.$('result').hidden, true);
   assert.equal(b.$('share-link').value, '');
-});
-
-test('development preview=result renders a mock share panel without focus', (t) => {
-  const b = boot(t, { url: 'https://gone.test/?preview=result', modules: [...MODULES, 'dev/preview'] });
-  assert.equal(b.$('share-link').value, 'https://gone.test/secret/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#v1:' + 'A'.repeat(43));
-  assert.equal(b.$('result').hidden, false);
-  assert.equal(b.env.document.activeElement, null);
-  assert.ok(new Date(b.$('result-expiry').getAttribute('datetime')) > new Date());
-  assert.equal(b.$('manage-link').value, 'https://gone.test/manage/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa#' + 'B'.repeat(42) + 'A');
-  assert.equal(b.$('manage-disclosure').hidden, false);
-  const c = boot(t, { url: 'https://gone.test/?preview=other', modules: [...MODULES, 'dev/preview'] });
-  assert.equal(c.$('result').hidden, true);
-  const d = boot(t, { url: 'https://gone.test/?preview=result', modules: ['util', 'crypto', 'submitUpload', 'dev/preview'] });
-  assert.equal(d.$('result').hidden, true);
 });
 
 

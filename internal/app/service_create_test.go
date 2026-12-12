@@ -7,15 +7,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
 func TestServiceCreateSecretSuccess(t *testing.T) {
 	ms := &mockStore{}
 	now := time.Unix(1700000000, 0)
-	svc := &Service{Store: ms, Clock: fixedClock{now: now}, MaxBytes: 1024, MinTTL: time.Minute, MaxTTL: 10 * time.Minute}
+	svc := &Service{Store: ms, Clock: fixedClock{now: now}, MaxBytes: 1024}
 	data := "ciphertext"
-	ttl := 2 * time.Minute
+	ttl := TTL
 
 	created, err := svc.CreateSecret(context.Background(), strings.NewReader(data), int64(len(data)), 1, "AAAAAAAAAAAAAAAA", ttl)
 	if err != nil {
@@ -68,7 +68,7 @@ func TestServiceCreateSecretTTLInvalid(t *testing.T) {
 		ttl  time.Duration
 	}{
 		{name: "below min", ttl: 30 * time.Second},
-		{name: "above max", ttl: 10 * time.Minute},
+		{name: "above max", ttl: 30 * 24 * time.Hour},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -97,7 +97,7 @@ func TestServiceCreateSecretProtocolValidation(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			ms := &mockStore{}
 			svc := newServiceTestSubject(ms, time.Now())
-			_, err := svc.CreateSecret(context.Background(), strings.NewReader("a"), 1, c.version, c.nonce, time.Minute)
+			_, err := svc.CreateSecret(context.Background(), strings.NewReader("a"), 1, c.version, c.nonce, TTL)
 			if !errors.Is(err, c.want) {
 				t.Fatalf("err = %v, want %v", err, c.want)
 			}
@@ -108,30 +108,12 @@ func TestServiceCreateSecretProtocolValidation(t *testing.T) {
 	}
 }
 
-func TestServiceCreateSecretRequirePassphrase(t *testing.T) {
-	cases := []struct {
-		name     string
-		required bool
-		version  uint8
-		want     error
-	}{
-		{"v1 rejected", true, domain.ProtocolV1, ErrPassphraseRequired},
-		{"v2 accepted", true, domain.ProtocolV2, nil},
-		{"v1 accepted when off", false, domain.ProtocolV1, nil},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			ms := &mockStore{}
-			svc := newServiceTestSubject(ms, time.Now())
-			svc.RequirePassphrase = c.required
-			_, err := svc.CreateSecret(context.Background(), strings.NewReader("a"), 1, c.version, "AAAAAAAAAAAAAAAA", time.Minute)
-			if !errors.Is(err, c.want) {
-				t.Fatalf("err = %v, want %v", err, c.want)
-			}
-			if ms.saveCalled != (c.want == nil) {
-				t.Fatalf("saveCalled = %v, want %v", ms.saveCalled, c.want == nil)
-			}
-		})
+func TestServiceRejectsVersionTwo(t *testing.T) {
+	ms := &mockStore{}
+	svc := newServiceTestSubject(ms, time.Now())
+	_, err := svc.CreateSecret(context.Background(), strings.NewReader("a"), 1, 2, "AAAAAAAAAAAAAAAA", TTL)
+	if !errors.Is(err, domain.ErrInvalidVersion) || ms.saveCalled {
+		t.Fatalf("err = %v, saved = %v", err, ms.saveCalled)
 	}
 }
 
@@ -146,8 +128,8 @@ func TestServiceCreateSecretSizeValidation(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			svc := &Service{Store: &mockStore{}, Clock: fixedClock{now: time.Now()}, MaxBytes: 10, MinTTL: time.Minute, MaxTTL: 5 * time.Minute}
-			_, err := svc.CreateSecret(context.Background(), strings.NewReader(tc.data), tc.size, 1, "AAAAAAAAAAAAAAAA", time.Minute)
+			svc := &Service{Store: &mockStore{}, Clock: fixedClock{now: time.Now()}, MaxBytes: 10}
+			_, err := svc.CreateSecret(context.Background(), strings.NewReader(tc.data), tc.size, 1, "AAAAAAAAAAAAAAAA", TTL)
 			if !errors.Is(err, ErrSizeExceeded) {
 				t.Fatalf("expected ErrSizeExceeded, got %v", err)
 			}
@@ -159,7 +141,7 @@ func TestServiceCreateSecretStoreError(t *testing.T) {
 	boom := errors.New("boom")
 	ms := &mockStore{saveErr: boom}
 	svc := newServiceTestSubject(ms, time.Now())
-	_, err := svc.CreateSecret(context.Background(), strings.NewReader("abc"), 3, 1, "AAAAAAAAAAAAAAAA", 2*time.Minute)
+	_, err := svc.CreateSecret(context.Background(), strings.NewReader("abc"), 3, 1, "AAAAAAAAAAAAAAAA", TTL)
 	if !errors.Is(err, boom) {
 		t.Fatalf("expected store error propagation, got %v", err)
 	}

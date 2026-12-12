@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/config"
+	"github.com/andreyvit/secretsharing/internal/config"
 )
 
 // testBrandName is the instance name the branded page tests use.
@@ -98,7 +98,7 @@ func TestPages_BrandVariants(t *testing.T) {
 
 	accentOnly := func(c *config.Config) { c.AccentLight, c.AccentDark = "#1d4ed8", "#93c5fd" }
 	_, body = get(pageRouterWith(t, accentOnly), "/")
-	for _, w := range []string{`<span class="brand-g"></span>one</a>`, `/brand/accent.css?v=`, `>Powered by Gone v0.0.0-test</a>`} {
+	for _, w := range []string{`<span class="brand-g"></span>Secret Sharing</a>`, `/brand/accent.css?v=`, `>Powered by Gone v0.0.0-test</a>`} {
 		if !strings.Contains(body, w) {
 			t.Errorf("accent only: missing %s", w)
 		}
@@ -109,7 +109,7 @@ func TestPages_BrandVariants(t *testing.T) {
 
 	linksOnly := func(c *config.Config) { c.ImprintURL = "https://example.com/imprint" }
 	_, body = get(pageRouterWith(t, linksOnly), "/")
-	if !strings.Contains(body, `class="brand-g"`) || !strings.Contains(body, `>Gone v0.0.0-test</a>`) || strings.Contains(body, ">Powered by") {
+	if !strings.Contains(body, `class="brand-g"`) || !strings.Contains(body, `>Secret Sharing v0.0.0-test</a>`) || strings.Contains(body, ">Powered by") {
 		t.Error("footer links alone must keep the Gone header and footer")
 	}
 	if !strings.Contains(body, `data-i18n="common.footerImprint"`) {
@@ -122,7 +122,7 @@ func TestPages_BrandVariants(t *testing.T) {
 // catalog, so the checks look for the rendered link text.)
 func TestPages_DefaultUnbranded(t *testing.T) {
 	_, body := get(pageRouter(t), "/")
-	if !strings.Contains(body, `<span class="brand-g"></span>one</a>`) || strings.Contains(body, "/brand/") || strings.Contains(body, ">Powered by") {
+	if !strings.Contains(body, `<span class="brand-g"></span>Secret Sharing</a>`) || strings.Contains(body, "/brand/") || strings.Contains(body, ">Powered by") {
 		t.Error("default page shows branding")
 	}
 }

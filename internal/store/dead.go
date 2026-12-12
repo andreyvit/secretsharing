@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/haukened/gone/v3/internal/app"
+	"github.com/andreyvit/secretsharing/internal/app"
 )
 
 // ErrDeadExternal is returned by Index methods that lazily delete a row past

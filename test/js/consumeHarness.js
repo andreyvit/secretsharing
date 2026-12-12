@@ -6,8 +6,6 @@ const { fakeResponse } = require('./fakes');
 const ID = '0123456789abcdef0123456789abcdef';
 const VALID_FRAG = '#v1:' + 'A'.repeat(43);
 const BASE = 'https://gone.test/secret/';
-const KDF_WAIT = 15000;
-const PASS = 'Correct horse';
 
 function consumeIds() {
   return ['open-heading', 'download-progress', 'consume-status', 'consume-error-text',
@@ -17,9 +15,6 @@ function consumeIds() {
 
 function openView(id) {
   return h('div', { id }, [
-    h('div', { id: 'open-pass-field', hidden: true }, [h('input', { id: 'open-passphrase', type: 'password' }),
-      h('button', { id: 'open-pass-toggle' }, [h('span', { textContent: 'Show' })])]),
-    h('p', { id: 'open-pass-warn', hidden: true }),
     h('button', { id: 'open-secret' }, [h('span', { textContent: 'Open secret' })]),
     h('div', { id: 'consume-error', hidden: true })
   ]);
@@ -63,28 +58,7 @@ async function sealed(plaintext) {
   };
 }
 
-async function sealedV2(plaintext, corrupt) {
-  reset();
-  load('crypto');
-  const gc = window.goneCrypto;
-  const key = gc.generateKey();
-  const enc = await gc.encryptV2(plaintext, key, PASS);
-  if (corrupt) enc.ciphertext[0] = 9;
-  const headers = {
-    'Content-Length': String(enc.ciphertext.length), 'X-Gone-Claim': 'claim-1',
-    'X-Gone-Version': '2', 'X-Gone-Nonce': gc.b64urlEncode(enc.nonce)
-  };
-  return {
-    frag: `#v2:${gc.exportKeyB64(key)}`,
-    get: () => fakeResponse({ headers, chunks: [enc.ciphertext.slice()] })
-  };
-}
-
-function typePass($, value) {
-  $('open-passphrase').value = value;
-  $('open-passphrase').dispatch('input');
-}
 
 const disabled = ($) => $('open-secret').getAttribute('aria-disabled') === 'true';
 
-module.exports = { ID, VALID_FRAG, BASE, KDF_WAIT, PASS, boot, sealed, sealedV2, typePass, disabled, reset, load, waitFor };
+module.exports = { ID, VALID_FRAG, BASE, boot, sealed, disabled, reset, load, waitFor };

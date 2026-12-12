@@ -1,10 +1,9 @@
 'use strict';
 
-// Core v1 protocol primitives shared by v1 and v2 crypto modules.
+// Core v1 protocol primitives.
 (function cryptoCoreModule() {
   if (window.goneCryptoCore || !window.goneCryptoEncoding) return;
   const VERSION = 0x01;
-  const VERSION_V2 = 0x02;
   const KEY_BYTES = 32;
   const NONCE_BYTES = 12;
   const AAD = 'gone:v1';
@@ -50,5 +49,5 @@
     return e;
   }
 
-  window.goneCryptoCore = Object.freeze({ VERSION, VERSION_V2, KEY_BYTES, NONCE_BYTES, randomBytes, assertKey, toBytes, gcmParams, importAesKey, generateKey, importKeyB64, codedError });
+  window.goneCryptoCore = Object.freeze({ VERSION, KEY_BYTES, NONCE_BYTES, randomBytes, assertKey, toBytes, gcmParams, importAesKey, generateKey, importKeyB64, codedError });
 })();

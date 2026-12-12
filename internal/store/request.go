@@ -7,7 +7,7 @@ import (
 	"io/fs"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/app"
+	"github.com/andreyvit/secretsharing/internal/app"
 )
 
 var _ app.RequestStore = (*Store)(nil)

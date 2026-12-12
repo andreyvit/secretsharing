@@ -2,6 +2,8 @@ package integration_test
 
 import (
 	"bytes"
+	"crypto/aes"
+	"crypto/cipher"
 	"crypto/ecdh"
 	"crypto/hkdf"
 	"crypto/sha256"
@@ -9,8 +11,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/domain"
-	"github.com/haukened/gone/v3/internal/envelope"
+	"github.com/andreyvit/secretsharing/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/envelope"
 )
 
 // v3Nonce is the fixed nonce of the hand-sealed v3 cases.
@@ -201,4 +203,17 @@ func v3Cases(t *testing.T) []diffCase {
 //   - t: the test.
 func TestDifferentialV3(t *testing.T) {
 	runDiff(t, v3Cases(t))
+}
+
+func newGCM(t *testing.T, key []byte) cipher.AEAD {
+	t.Helper()
+	block, err := aes.NewCipher(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	aead, err := cipher.NewGCM(block)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return aead
 }

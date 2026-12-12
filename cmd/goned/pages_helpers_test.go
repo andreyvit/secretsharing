@@ -135,7 +135,7 @@ func requireFingerprintedAssets(t *testing.T, body string) {
 			t.Errorf("asset %s has no fingerprint", m[1])
 		}
 	}
-	if !strings.Contains(body, "Gone v0.0.0-test") {
+	if !strings.Contains(body, "v0.0.0-test") {
 		t.Errorf("footer is missing the version")
 	}
 }

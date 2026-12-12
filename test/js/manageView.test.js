@@ -61,7 +61,7 @@ test('showPending fills facts, switches view and focuses the heading', () => {
   view.showPending(INFO, NOW);
   assert.deepEqual(visible($), ['pending']);
   assert.equal(env.document.activeElement, $('pending-heading'));
-  assert.equal(env.document.title, 'Gone \u00b7 Your secret is waiting');
+  assert.equal(env.document.title, 'Secret Sharing \u00b7 Your secret is waiting');
   assert.equal($('manage-created').getAttribute('datetime'), INFO.createdAt.toISOString());
   assert.equal($('manage-expires').getAttribute('datetime'), INFO.expiresAt.toISOString());
   assert.equal($('manage-checked').getAttribute('datetime'), NOW.toISOString());
@@ -126,11 +126,11 @@ test('showDeleted and showGone switch views', () => {
   const { env, $, view } = setup();
   view.showDeleted();
   assert.deepEqual(visible($), ['deleted']);
-  assert.equal(env.document.title, 'Gone \u00b7 Secret deleted');
+  assert.equal(env.document.title, 'Secret Sharing \u00b7 Secret deleted');
   assert.equal(env.document.activeElement, $('deleted-heading'));
   view.showGone();
   assert.deepEqual(visible($), ['gone']);
-  assert.equal(env.document.title, 'Gone \u00b7 This secret is gone');
+  assert.equal(env.document.title, 'Secret Sharing \u00b7 This secret is gone');
 });
 
 test('bind wires controls and Escape cancels the confirm', () => {
@@ -166,7 +166,7 @@ test('missing optional nodes are tolerated', () => {
   view.openConfirm();
   view.closeConfirm();
   view.showDeleted();
-  assert.equal(env.document.title, 'Gone \u00b7 Secret deleted');
+  assert.equal(env.document.title, 'Secret Sharing \u00b7 Secret deleted');
 });
 
 test('labels fall back to button text without a span', () => {

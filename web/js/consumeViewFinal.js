@@ -21,7 +21,6 @@
 
   function showDecoded(decoded) {
     status.hideProgress();
-    ctx.pass.clear();
     const heading = headingFor(decoded);
     ctx.i18n.set(dom.revealedHeading, heading.key, heading.args);
     messages.showMessage(decoded.message);
@@ -34,7 +33,6 @@
   // takes a revealed secret off the screen and shows the gone view, so a page
   // restored from the back-forward cache holds no secret text or files.
   function cleanup() {
-    ctx.pass.clear();
     state.urls.forEach(function (u) { URL.revokeObjectURL(u); });
     state.urls = [];
     if (state.plaintext) state.plaintext.fill(0);
@@ -50,7 +48,7 @@
     showDecoded: showDecoded,
     showGone: function () { messages.switchTo('gone'); },
     showAckResult: function (ok) { if (!ok && dom.ackWarning) dom.ackWarning.hidden = false; },
-    guardUnload: function (ev, force) { if (!force && state.pending <= 0) return; ev.preventDefault(); ev.returnValue = ''; },
+    guardUnload: function (ev) { if (state.pending <= 0) return; ev.preventDefault(); ev.returnValue = ''; },
     keepPlaintext: function (bytes) { state.plaintext = bytes; },
     cleanup: cleanup
   });

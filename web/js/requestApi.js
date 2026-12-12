@@ -35,12 +35,12 @@
     return { id: body.id, expiresAt: parseDate(body.expires_at), manageToken: body.manage_token, fillToken: body.fill_token };
   }
 
-  // create opens a request that waits ttl (a Go duration such as "1h").
+  // create opens a request that expires after seven days.
   //
   // Returns {id, expiresAt, manageToken, fillToken}.
-  async function create(ttl) {
+  async function create() {
     const url = new URL(API_PATH, window.location.origin).href;
-    const resp = await send(url, 'POST', { 'X-Gone-TTL': ttl });
+    const resp = await send(url, 'POST', { 'X-Gone-TTL': '168h' });
     if (resp.status !== 201) throw failure(resp);
     return checkCreated(await readJSON(resp));
   }

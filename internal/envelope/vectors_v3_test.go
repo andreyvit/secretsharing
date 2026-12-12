@@ -3,10 +3,11 @@ package envelope
 import (
 	"bytes"
 	"crypto/ecdh"
+	"encoding/hex"
 	"strings"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
 // aeadV3Case is one protocol v3 vector. Private keys are raw P-256 scalars;
@@ -213,4 +214,12 @@ func buildReplyFragments(ins []string) []replyFragmentCase {
 		out[i] = c
 	}
 	return out
+}
+
+func hexBytes(s string) []byte {
+	b, err := hex.DecodeString(s)
+	if err != nil {
+		panic(err)
+	}
+	return b
 }

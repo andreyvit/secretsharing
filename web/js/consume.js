@@ -2,11 +2,7 @@
 
 // Secret consumption page: validates the link, then hands the Open button to
 // consumeOpener.js (claim -> decrypt -> decode -> ack). Nothing is fetched
-// until the recipient presses Open, so link-preview bots can't burn the
-// secret. A v2 (passphrase) link downloads once and keeps the ciphertext in
-// memory, so a mistyped passphrase can be retried locally with no further
-// network request. Network/crypto live in consumeApi.js; DOM rendering in
-// consumeView.js.
+// until the recipient presses Open, so link-preview bots can't burn the secret.
 (function consumeFlow() {
   const util = window.goneUtil;
   const api = window.goneConsumeApi;
@@ -19,15 +15,9 @@
   const BAD_ID = 'js.consume.invalidLink';
   const FRAGMENT_PROBLEMS = new Map([['unsupported_version', 'js.consume.newerVersion']]);
 
-  // source tells the shared opener how to decrypt this link: v1 with the
-  // link key alone, v2 with the link key and the typed passphrase.
   function source(frag) {
     return {
       decrypt: function (fetched) {
-        if (frag.version === window.goneCrypto.versionV2) {
-          view.setStatus('js.consume.unlocking');
-          return api.decryptV2(fetched.resp, fetched.body, frag, view.passphrase());
-        }
         view.setStatus('js.consume.decrypting');
         return api.decrypt(fetched.resp, fetched.body, frag);
       },
@@ -95,7 +85,6 @@
       reportProblem(checked.problem);
       return;
     }
-    if (checked.frag.version === window.goneCrypto.versionV2) view.showPassphrase();
     page.handler = opener.create(source(checked.frag));
   }
 
@@ -110,8 +99,6 @@
   }
 
   function start() {
-    // Development builds only: web/dev/js/preview.js defines the hook.
-    if (window.gonePreview && window.gonePreview.consume(view)) return;
     // Every link gets the same Open page, valid or not, so loading it reveals
     // nothing. A link that can't work says why only when Open is pressed,
     // still without touching the network.

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/httpx"
+	"github.com/andreyvit/secretsharing/internal/httpx"
 )
 
 // pageTemplate is a SecretRenderer that writes a fixed body.

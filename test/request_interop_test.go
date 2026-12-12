@@ -5,7 +5,7 @@ import (
 	"encoding/base64"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/envelope"
+	"github.com/andreyvit/secretsharing/internal/envelope"
 )
 
 // interopPayload packs a case as the browser and CLI both do.

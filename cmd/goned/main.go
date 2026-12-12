@@ -8,9 +8,6 @@
 //  4. Start metrics, the janitor, and the HTTP server.
 //  5. On SIGINT/SIGTERM, shut down gracefully and flush metrics.
 //
-// "goned healthcheck" probes a running server's /readyz instead, for a
-// container HEALTHCHECK.
-//
 // The process exits with a non-zero status code on configuration validation
 // failure or fatal server errors.
 package main
@@ -25,10 +22,10 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/buildinfo"
-	"github.com/haukened/gone/v3/internal/config"
-	"github.com/haukened/gone/v3/internal/metrics"
-	wembed "github.com/haukened/gone/v3/web"
+	"github.com/andreyvit/secretsharing/internal/buildinfo"
+	"github.com/andreyvit/secretsharing/internal/config"
+	"github.com/andreyvit/secretsharing/internal/metrics"
+	wembed "github.com/andreyvit/secretsharing/web"
 )
 
 // version is the release this binary was built from, set at build time with
@@ -68,14 +65,11 @@ func loadConfig() (*config.Config, error) {
 // Returns:
 //   - error: non-nil if any startup step or the listener fails.
 func run(ctx context.Context) (err error) {
-	started := time.Now()
 	cfg, err := loadConfig()
 	if err != nil {
 		return err
 	}
-	for _, w := range cfg.Warnings {
-		slog.Warn(w)
-	}
+
 	dataDir, blobDir, err := ensureDataDir(cfg.DataDir)
 	if err != nil {
 		return err
@@ -85,15 +79,15 @@ func run(ctx context.Context) (err error) {
 		return err
 	}
 	defer func() { err = errors.Join(err, db.Close()) }()
-	// Canceling on return also stops the metrics listener and janitor when
+	// Canceling on return also stops the janitor when
 	// the main listener fails rather than being signaled.
 	ctx, cancel := context.WithCancel(ctx)
-	mgr, err := startMetrics(ctx, db, cfg,
-		metrics.BuildInfoSource(version), metrics.RuntimeSource(started), storageSource(idx, realClock{}))
-	if err != nil {
+	mgr := metrics.New(db, metrics.Config{FlushInterval: 5 * time.Second, Logger: slog.Default()})
+	if err := mgr.InitSchema(ctx); err != nil {
 		cancel()
 		return err
 	}
+	mgr.Start(ctx)
 	defer mgr.Stop(context.Background())
 	defer cancel()
 	c := &components{cfg: cfg, db: db, idx: idx, blobDir: blobDir, mgr: mgr, assets: wembed.Assets}
@@ -101,13 +95,8 @@ func run(ctx context.Context) (err error) {
 }
 
 // main runs the service until SIGINT or SIGTERM and exits non-zero on error.
-// "goned healthcheck" instead probes a running server and exits 0 if it is
-// ready.
 func main() {
 	version = buildinfo.Version(version)
-	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
-		os.Exit(healthcheck(os.Stderr))
-	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	err := run(ctx)
 	stop()

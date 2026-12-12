@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/app"
-	"github.com/haukened/gone/v3/internal/store"
-	"github.com/haukened/gone/v3/internal/store/filesystem"
-	"github.com/haukened/gone/v3/internal/store/sqlite"
+	"github.com/andreyvit/secretsharing/internal/app"
+	"github.com/andreyvit/secretsharing/internal/store"
+	"github.com/andreyvit/secretsharing/internal/store/filesystem"
+	"github.com/andreyvit/secretsharing/internal/store/sqlite"
 )
 
 // storeFixture holds an integrated store and its backing blob directory.

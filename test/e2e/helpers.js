@@ -6,10 +6,6 @@ const { expect } = require('./fixtures');
 
 // sendSecret fills in and submits the send form on page.
 //
-// opts.text is the message, opts.files a list of {name, mimeType, buffer},
-// and opts.passphrase true to generate one.
-//
-// It returns the share link, the manage link and the passphrase ('' if none).
 async function sendSecret(page, opts) {
   await page.goto('/');
   await page.locator('#secret').fill(opts.text || '');
@@ -17,21 +13,12 @@ async function sendSecret(page, opts) {
     await page.locator('#secret-files').setInputFiles(opts.files);
     await expect(page.locator('#file-list li')).toHaveCount(opts.files.length);
   }
-  let passphrase = '';
-  if (opts.passphrase) {
-    await page.locator('#pass-disclosure summary').click();
-    await page.locator('#pass-generate').click();
-    passphrase = await page.locator('#passphrase').inputValue();
-    // Five CamelCase words from the EFF short wordlist, which has one
-    // hyphenated word (yo-yo).
-    expect(passphrase).toMatch(/^([A-Z][a-z]+(-[a-z]+)?){5}$/);
-  }
   await page.locator('#create-secret button[type=submit]').click();
   await expect(page.locator('#result')).toBeVisible();
   const link = await page.locator('#share-link').inputValue();
   await page.locator('#manage-disclosure summary').click();
   const manage = await page.locator('#manage-link').inputValue();
-  return { link: link, manage: manage, passphrase: passphrase };
+  return { link: link, manage: manage };
 }
 
 // reveal clicks Show on an opened secret and returns the message text.

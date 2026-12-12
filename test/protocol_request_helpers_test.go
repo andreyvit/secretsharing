@@ -69,7 +69,7 @@ func protocolHeaders(nonce string) http.Header {
 	return http.Header{
 		"X-Gone-Version": {"1"},
 		"X-Gone-Nonce":   {nonce},
-		"X-Gone-Ttl":     {"10m"},
+		"X-Gone-Ttl":     {"168h"},
 	}
 }
 

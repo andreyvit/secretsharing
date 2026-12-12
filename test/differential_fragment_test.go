@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/envelope"
+	"github.com/andreyvit/secretsharing/internal/envelope"
 )
 
 // fragmentCase parses s with ParseFragment and crypto.js parseFragment.
@@ -57,7 +57,7 @@ func fragmentCases() []diffCase {
 	pad := func(prefix string, n int) string { return prefix + strings.Repeat("A", n-len(prefix)) }
 	return []diffCase{
 		fragmentCase("v1 valid", "v1:"+key),
-		fragmentCase("v2 valid", "v2:"+key),
+		fragmentCase("v2 unsupported", "v2:"+key),
 		fragmentCase("percent-encoded payload", "v1:%41"+key[2:]),
 		fragmentCase("percent-encoded colon", "v1%3A"+key),
 		fragmentCase("second #", "v1:"+key+"#"),

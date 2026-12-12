@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
 // fakeRequests implements RequestStore and records what the service passes.
@@ -74,28 +74,28 @@ func reqService(f *fakeRequests) (*Service, reqMetrics) {
 	m := reqMetrics{}
 	return &Service{
 		Store: &mockStore{}, Requests: f, Clock: fixedClock{now: time.Unix(1700000000, 0)},
-		MaxBytes: 100, MinTTL: time.Minute, MaxTTL: time.Hour, Metrics: m,
+		MaxBytes: 100, Metrics: m,
 	}, m
 }
 
 func TestCreateRequest(t *testing.T) {
 	f := &fakeRequests{}
 	s, m := reqService(f)
-	got, err := s.CreateRequest(context.Background(), 30*time.Minute)
+	got, err := s.CreateRequest(context.Background(), TTL)
 	if err != nil {
 		t.Fatalf("CreateRequest: %v", err)
 	}
-	if got.FillToken.Hash() != f.fillHash || got.ManageToken.Hash() != f.manageHash || f.ttl != 30*time.Minute {
+	if got.FillToken.Hash() != f.fillHash || got.ManageToken.Hash() != f.manageHash || f.ttl != TTL {
 		t.Fatalf("stored hashes/ttl mismatch: %+v %+v", got, f)
 	}
-	if !got.ExpiresAt.Equal(time.Unix(1700000000, 0).Add(30*time.Minute)) || m["requests_created_total"] != 1 {
+	if !got.ExpiresAt.Equal(time.Unix(1700000000, 0).Add(TTL)) || m["requests_created_total"] != 1 {
 		t.Fatalf("expires %v metrics %v", got.ExpiresAt, m)
 	}
 	if _, err := s.CreateRequest(context.Background(), 2*time.Hour); !errors.Is(err, domain.ErrTTLInvalid) {
 		t.Fatalf("ttl err = %v", err)
 	}
 	f.err = errors.New("disk")
-	if _, err := s.CreateRequest(context.Background(), time.Minute); err == nil {
+	if _, err := s.CreateRequest(context.Background(), TTL); err == nil {
 		t.Fatalf("store error swallowed")
 	}
 }
@@ -103,7 +103,7 @@ func TestCreateRequest(t *testing.T) {
 func TestRequestsDisabled(t *testing.T) {
 	s := &Service{Store: &mockStore{}, Clock: fixedClock{}}
 	ctx := context.Background()
-	if _, err := s.CreateRequest(ctx, time.Minute); !errors.Is(err, ErrRequestsDisabled) {
+	if _, err := s.CreateRequest(ctx, TTL); !errors.Is(err, ErrRequestsDisabled) {
 		t.Errorf("CreateRequest err = %v", err)
 	}
 	if _, err := s.RequestOpen(ctx, reqTestID, ""); !errors.Is(err, ErrRequestsDisabled) {

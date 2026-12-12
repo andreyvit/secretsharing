@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/app"
-	"github.com/haukened/gone/v3/internal/config"
-	"github.com/haukened/gone/v3/internal/store"
-	wembed "github.com/haukened/gone/v3/web"
+	"github.com/andreyvit/secretsharing/internal/app"
+	"github.com/andreyvit/secretsharing/internal/config"
+	"github.com/andreyvit/secretsharing/internal/store"
+	wembed "github.com/andreyvit/secretsharing/web"
 )
 
 // ListExternalIDs reports no external IDs.
@@ -124,14 +124,12 @@ func TestLoadTemplates(t *testing.T) {
 // Parameters:
 //   - t: the test handle.
 func TestBuildService(t *testing.T) {
-	cfg := &config.Config{InlineMaxBytes: 64, MaxBytes: 1234, MinTTL: time.Minute, MaxTTL: 2 * time.Minute, ClaimLease: 75 * time.Second}
+	cfg := &config.Config{InlineMaxBytes: 64, MaxBytes: 1234, ClaimLease: 75 * time.Second}
 	s := buildService(stubIndex{}, stubBlobStorage{}, cfg, realClock{})
 	if s.MaxBytes != 1234 {
 		t.Fatalf("MaxBytes mismatch got %d", s.MaxBytes)
 	}
-	if s.MinTTL != time.Minute || s.MaxTTL != 2*time.Minute {
-		t.Fatalf("TTL mismatch")
-	}
+
 	if s.ClaimLease != 75*time.Second {
 		t.Fatalf("ClaimLease mismatch got %v", s.ClaimLease)
 	}
@@ -147,10 +145,10 @@ func TestBuildService(t *testing.T) {
 func TestBuildServiceUsesConfiguredInlineThreshold(t *testing.T) {
 	idx := &recordingIndex{}
 	blobs := &recordingBlobStorage{}
-	cfg := &config.Config{InlineMaxBytes: 4, MaxBytes: 32, MinTTL: time.Minute, MaxTTL: 2 * time.Minute}
+	cfg := &config.Config{InlineMaxBytes: 4, MaxBytes: 32}
 	s := buildService(idx, blobs, cfg, realClock{})
 
-	_, err := s.CreateSecret(context.Background(), strings.NewReader("external"), int64(len("external")), 1, "AAAAAAAAAAAAAAAA", time.Minute)
+	_, err := s.CreateSecret(context.Background(), strings.NewReader("external"), int64(len("external")), 1, "AAAAAAAAAAAAAAAA", app.TTL)
 	if err != nil {
 		t.Fatalf("CreateSecret: %v", err)
 	}

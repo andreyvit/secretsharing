@@ -6,7 +6,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
 // ErrRequestsDisabled indicates the Service has no RequestStore configured.
@@ -34,7 +34,7 @@ func (s *Service) CreateRequest(ctx context.Context, ttl time.Duration) (Created
 	if s.Requests == nil {
 		return CreatedRequest{}, ErrRequestsDisabled
 	}
-	if err := validateTTL(ttl, s.MinTTL, s.MaxTTL); err != nil {
+	if ttl != TTL {
 		return CreatedRequest{}, domain.ErrTTLInvalid
 	}
 	id, err := domain.NewID()

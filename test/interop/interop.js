@@ -8,9 +8,7 @@
 // Reads one JSON request on stdin and writes one JSON reply on stdout.
 // Binary fields are standard base64, matching Go's encoding of []byte.
 //
-//   {"op":"seal","message":"..","files":[{"name","type","data"}],"passphrase":".."}
 //     -> {"version","key","nonce","body"}     key is the base64url link key
-//   {"op":"open","version","key","nonce","body","passphrase"}
 //     -> {"message","files":[{"name","type","data"}]}
 //   {"op":"sealReply","key","message","files"}   key is the base64url pubR
 //     -> {"nonce","body"}                         protocol v3 (reply page)
@@ -38,17 +36,13 @@ function modules() {
   return { gc: window.goneCrypto, v3: window.goneCryptoV3, env: window.goneEnvelope };
 }
 
-// seal encodes and encrypts req as the browser's submit flow does: v2 when a
-// passphrase is set, v1 otherwise.
 async function seal(m, req) {
   const files = (req.files || []).map((f) => ({ name: f.name, type: f.type, bytes: bytes(f.data) }));
   const plaintext = m.env.encode(req.message || '', files);
   const key = m.gc.generateKey();
-  const out = req.passphrase
-    ? await m.gc.encryptV2(plaintext, key, req.passphrase)
-    : await m.gc.encrypt(plaintext, key);
+  const out = await m.gc.encrypt(plaintext, key);
   return {
-    version: req.passphrase ? m.gc.versionV2 : m.gc.version,
+    version: m.gc.version,
     key: m.gc.exportKeyB64(key),
     nonce: b64(out.nonce),
     body: b64(out.ciphertext)
@@ -58,9 +52,7 @@ async function seal(m, req) {
 // open decrypts and decodes req as the browser's consume flow does.
 async function open(m, req) {
   const frag = m.gc.parseFragment('v' + req.version + ':' + req.key);
-  const pt = frag.version === m.gc.versionV2
-    ? await m.gc.decryptV2(bytes(req.body), bytes(req.nonce), frag.key, req.passphrase)
-    : await m.gc.decrypt(bytes(req.body), bytes(req.nonce), frag.key);
+  const pt = await m.gc.decrypt(bytes(req.body), bytes(req.nonce), frag.key);
   return decoded(m, pt);
 }
 

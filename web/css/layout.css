@@ -49,7 +49,7 @@
   margin-right: -0.01em;
   vertical-align: -0.016em;
   background: currentcolor;
-  mask: url("../img/gone-g-32.svg") center / contain no-repeat;
+  mask: url("../img/favicon.svg") center / contain no-repeat;
 }
 
 /* An operator's logo and name in place of the wordmark (GONE_BRAND_*). Both

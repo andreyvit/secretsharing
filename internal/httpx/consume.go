@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/app"
+	"github.com/andreyvit/secretsharing/internal/app"
 )
 
 // Claim protocol headers.

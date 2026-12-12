@@ -49,7 +49,7 @@
 
   // encryptedSize returns the ciphertext size (including the GCM tag) the
   // server will see for the given message and file metadata. overhead is any
-  // protocol prefix on the blob, such as the 21-byte v2 header (default 0).
+  // protocol prefix on the blob, such as the public key on replies (default 0).
   function encryptedSize(message, fileMetas, overhead) {
     const msgBytes = utf8(message);
     const fixed = GCM_TAG_BYTES + (overhead || 0);

@@ -10,8 +10,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/app"
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/app"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
 func TestMapServiceError(t *testing.T) {

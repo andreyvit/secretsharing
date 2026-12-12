@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/config"
+	"github.com/andreyvit/secretsharing/internal/config"
 )
 
 // TestRedactAddrs covers IPv4 and IPv6 socket addresses inside messages.
@@ -60,8 +60,7 @@ func waitLog(t *testing.T, buf *syncBuffer, want string) string {
 // warn level without the client address.
 func TestServers_PanicLogHasNoAddress(t *testing.T) {
 	servers := map[string]*http.Server{
-		"public":  newServer(&config.Config{Addr: "127.0.0.1:0"}, nil),
-		"metrics": newMetricsServer("127.0.0.1:0", nil),
+		"public": newServer(&config.Config{Addr: "127.0.0.1:0"}, nil),
 	}
 	for name, srv := range servers {
 		t.Run(name, func(t *testing.T) {

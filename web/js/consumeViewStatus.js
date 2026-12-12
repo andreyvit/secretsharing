@@ -35,7 +35,6 @@
 
   function setOpening(busy) {
     state.busy = busy;
-    if (dom.pass) dom.pass.readOnly = busy || state.locked;
     ctx.syncOpen();
     if (dom.open && busy) dom.open.setAttribute('aria-busy', 'true');
     else if (dom.open) dom.open.removeAttribute('aria-busy');
@@ -45,7 +44,6 @@
 
   function disableOpen() {
     state.locked = true;
-    if (dom.pass) dom.pass.readOnly = true;
     ctx.syncOpen();
   }
 
@@ -53,7 +51,6 @@
   // problem and has been given a good link.
   function enableOpen() {
     state.locked = false;
-    if (dom.pass) dom.pass.readOnly = state.busy;
     ctx.syncOpen();
   }
 

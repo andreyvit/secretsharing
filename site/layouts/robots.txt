@@ -1,9 +1,0 @@
-{{- /* Unlike a Gone instance, which asks not to be indexed, the project's
-       site wants to be found. */ -}}
-User-agent: *
-Allow: /
-
-# Search engines, AI assistants and AI training may all use this site.
-Content-Signal: search=yes, ai-input=yes, ai-train=yes
-
-Sitemap: {{ "sitemap.xml" | absURL }}

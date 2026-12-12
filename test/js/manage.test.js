@@ -81,19 +81,6 @@ test('production ignores ?preview=...: the link check runs instead', (t) => {
   }
 });
 
-test('development preview hook renders manage states without network', (t) => {
-  const cases = [['pending', 'pending'], ['deleted', 'deleted'], ['gone', 'gone'], ['error', 'check']];
-  for (const [mode, shown] of cases) {
-    const b = boot(t, `https://gone.test/manage/x?preview=${mode}`, [], { dev: true });
-    assert.deepEqual(b.visible(), [shown], mode);
-    assert.equal(b.calls.length, 0, mode);
-  }
-  const b = boot(t, 'https://gone.test/manage/x?preview=pending', [], { dev: true });
-  assert.ok(b.$('manage-created').textContent.length > 0);
-  assert.match(boot(t, 'https://gone.test/manage/x?preview=error', [], { dev: true }).$('check-error-text').textContent, /isn\u2019t valid/);
-  const unknown = boot(t, 'https://gone.test/manage/x?preview=bogus', [], { dev: true });
-  assert.match(unknown.$('check-error-text').textContent, /isn\u2019t valid/);
-});
 
 test('first load shows pending with the token only in a header', async (t) => {
   const b = await booted(t, []);

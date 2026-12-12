@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/metrics"
+	"github.com/andreyvit/secretsharing/internal/metrics"
 )
 
 func TestReadRateLimited(t *testing.T) {

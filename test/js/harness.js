@@ -21,12 +21,12 @@ function define(name, value) {
 }
 
 const GONE_GLOBALS = ['goneUtil', 'goneCrypto', 'goneCryptoEncoding', 'goneCryptoCore', 'goneCryptoCipher',
-  'goneCryptoV2Inputs', 'goneCryptoV2Key', 'goneCryptoV2', 'goneFileMeta', 'goneEnvelope', 'goneConsumeApi',
+  'goneFileMeta', 'goneEnvelope', 'goneConsumeApi',
   'goneConsumeApiErrors', 'goneConsumeApiEndpoint', 'goneConsumeApiRead', 'goneConsumeApiFetch',
   'goneConsumeApiCrypto', 'goneConsumeApiAck', 'goneConsumeView', 'goneConsumeViewBase',
-  'goneConsumeViewStatus', 'goneConsumeViewPassphrase', 'goneConsumeViewMask', 'goneConsumeViewMessages', 'goneConsumeViewFiles',
+  'goneConsumeViewStatus', 'goneConsumeViewMask', 'goneConsumeViewMessages', 'goneConsumeViewFiles',
   'goneConsumeViewFinal', 'goneFileSelection', 'goneSizeMeter', 'goneUpload', 'goneResultPanel', 'goneIcons',
-  'goneTheme', 'goneManageApi', 'goneManageView', 'goneWordlist', 'gonePassgen', 'gonePassphraseField',
+  'goneTheme', 'goneManageApi', 'goneManageView',
   'goneSubmitDom', 'goneSubmitState', 'goneSubmitUi', 'goneSubmitRun', 'gonePreview', 'goneConsumeOpener',
   'goneCryptoV3', 'goneRequestStore', 'goneRequestApi', 'goneRequestPoll', 'goneRequestList',
   'goneRequestDetailView', 'goneSubmitTarget', 'goneQr', 'goneResultQr', 'goneI18n', 'goneLangPicker',
@@ -34,7 +34,7 @@ const GONE_GLOBALS = ['goneUtil', 'goneCrypto', 'goneCryptoEncoding', 'goneCrypt
   'goneQrCodewords', 'goneQrGrid', 'goneQrPatterns', 'goneQrPenalty',
   'goneRequestDom', 'goneRequestSync', 'goneRequestCreated', 'goneRequestDetailSource', 'goneRequestDetailActions',
   'goneRequestApiFetch', 'goneRequestStoreDb',
-  'goneEnvelopeHeader', 'goneSubmitDrop', 'goneSubmitStrength', 'goneSubmitXhr', 'goneInlineConfirm'];
+  'goneEnvelopeHeader', 'goneSubmitDrop', 'goneSubmitXhr', 'goneInlineConfirm'];
 
 const MESSAGES_FILE = path.join(__dirname, '..', '..', 'web', 'messages', 'en.json');
 
@@ -65,7 +65,7 @@ const EN_MESSAGES = englishMessages();
 
 const MODULE_DEPS = {
   langPicker: ['langPickerMenu'],
-  crypto: ['cryptoEncoding', 'cryptoCore', 'cryptoCipher', 'cryptoV2Inputs', 'cryptoV2Key', 'cryptoV2'],
+  crypto: ['cryptoEncoding', 'cryptoCore', 'cryptoCipher'],
   requestStore: ['requestStoreDb'],
   requestApi: ['util', 'requestApiFetch'],
   manageApi: ['util'],
@@ -73,12 +73,11 @@ const MODULE_DEPS = {
   request: ['requestDom', 'requestSync', 'requestCreated'],
   consumeApi: ['util', 'consumeApiErrors', 'consumeApiEndpoint', 'consumeApiRead', 'consumeApiFetch', 'consumeApiCrypto', 'consumeApiAck'],
   qr: ['qrCodewords', 'qrGrid', 'qrPatterns', 'qrPenalty'],
-  consumeView: ['consumeViewBase', 'consumeViewPassphrase', 'consumeViewStatus', 'consumeViewMask', 'consumeViewMessages', 'consumeViewFiles', 'consumeViewFinal'],
+  consumeView: ['consumeViewBase', 'consumeViewStatus', 'consumeViewMask', 'consumeViewMessages', 'consumeViewFiles', 'consumeViewFinal'],
   submit: ['submitDom', 'submitState', 'submitUi', 'submitRun'],
   consume: ['consumeOpener'],
   envelope: ['envelopeHeader'],
   submitFiles: ['submitDrop'],
-  submitPassphrase: ['submitStrength'],
   submitUpload: ['submitXhr'],
   manageView: ['inlineConfirm'],
   requestDetailView: ['inlineConfirm']

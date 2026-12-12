@@ -8,7 +8,7 @@ import (
 	"crypto/sha256"
 	"io"
 
-	"github.com/haukened/gone/v3/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
 // NewRequestKey returns a fresh ECDH P-256 key pair for a secret request

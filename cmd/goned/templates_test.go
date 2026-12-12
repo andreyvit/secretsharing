@@ -6,9 +6,9 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/haukened/gone/v3/internal/httpx"
-	"github.com/haukened/gone/v3/internal/i18n"
-	wembed "github.com/haukened/gone/v3/web"
+	"github.com/andreyvit/secretsharing/internal/httpx"
+	"github.com/andreyvit/secretsharing/internal/i18n"
+	wembed "github.com/andreyvit/secretsharing/web"
 )
 
 // testBundle loads the real message catalogs, with the pseudo-locale.
@@ -104,9 +104,6 @@ func TestTemplateFuncs(t *testing.T) {
 	}
 	if v := templateFuncs(fsys, "v1.2.3")["version"].(func() string)(); v != "v1.2.3" {
 		t.Fatalf("version = %q", v)
-	}
-	if got := templateFuncs(fsys, "v1.2.3")["dev"].(func() bool)(); got != wembed.Dev {
-		t.Fatalf("dev = %v, want %v", got, wembed.Dev)
 	}
 }
 

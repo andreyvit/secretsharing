@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/haukened/gone/v3/internal/metrics"
-	"github.com/haukened/gone/v3/internal/ratelimit"
+	"github.com/andreyvit/secretsharing/internal/metrics"
+	"github.com/andreyvit/secretsharing/internal/ratelimit"
 )
 
 // RateLimiter decides whether a client identified by key may make a request.
@@ -74,7 +74,7 @@ func (h *Handler) limitBy(pick func(*http.Request) (RateLimiter, rateScope), war
 		key, untrustedXFF := ratelimit.ClientKey(r.RemoteAddr, r.Header.Values("X-Forwarded-For"), h.TrustedProxies)
 		if untrustedXFF {
 			warn.Do(func() {
-				slog.Warn("ignoring X-Forwarded-For from untrusted peer; set GONE_TRUSTED_PROXIES if gone runs behind a reverse proxy")
+				slog.Warn("ignoring X-Forwarded-For from untrusted peer")
 			})
 		}
 		if ok, wait := l.Allow(key); !ok {

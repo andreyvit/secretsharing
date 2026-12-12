@@ -10,11 +10,11 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/haukened/gone/v3/internal/app"
-	"github.com/haukened/gone/v3/internal/config"
-	"github.com/haukened/gone/v3/internal/domain"
-	"github.com/haukened/gone/v3/internal/envelope"
-	"github.com/haukened/gone/v3/internal/httpx"
+	"github.com/andreyvit/secretsharing/internal/app"
+	"github.com/andreyvit/secretsharing/internal/config"
+	"github.com/andreyvit/secretsharing/internal/domain"
+	"github.com/andreyvit/secretsharing/internal/envelope"
+	"github.com/andreyvit/secretsharing/internal/httpx"
 )
 
 // newRequestServer serves the real router over a temporary store with
@@ -40,7 +40,6 @@ func newRequestHandlerAt(t *testing.T, dir string) http.Handler {
 	svc := newServiceAt(t, &cfg, dir)
 	svc.Requests = svc.Store.(app.RequestStore)
 	h := httpx.New(svc, cfg.MaxBytes, nil)
-	h.MinTTL, h.MaxTTL = cfg.MinTTL, cfg.MaxTTL
 	h.Requests = svc
 	return h.Router()
 }
@@ -81,7 +80,7 @@ func requestDo(t *testing.T, method, url string, body []byte, headers ...string)
 
 func requestCreate(t *testing.T, base string) createdRequest {
 	t.Helper()
-	resp := requestDo(t, http.MethodPost, base+"/api/request", nil, "X-Gone-TTL", "30m")
+	resp := requestDo(t, http.MethodPost, base+"/api/request", nil, "X-Gone-TTL", "168h")
 	if resp.code != http.StatusCreated {
 		t.Fatalf("create = %d", resp.code)
 	}

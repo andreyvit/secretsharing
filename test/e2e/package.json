@@ -1,7 +1,7 @@
 {
-  "name": "gone-e2e",
+  "name": "secretsharing-e2e",
   "private": true,
-  "description": "Browser end-to-end tests for Gone. Test-only: nothing here is built into or shipped with Gone.",
+  "description": "Browser end-to-end tests for Secret Sharing. Test-only: nothing here is built into or shipped with the server.",
   "license": "AGPL-3.0-only",
   "scripts": {
     "test": "playwright test"

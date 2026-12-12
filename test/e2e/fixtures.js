@@ -49,7 +49,10 @@ function isAllowed(allowed, text) {
 }
 
 // watch records the problems on page into errors.
-function watch(page, errors, allowed) {
+// Give each browser its own client IP, as the loopback proxy does.
+let client = Number(process.env.TEST_WORKER_INDEX || 0) * 50;
+async function watch(page, errors, allowed) {
+  await page.setExtraHTTPHeaders({ 'X-Forwarded-For': '192.0.2.' + (++client) });
   page.on('console', function (msg) {
     const text = msg.text();
     if (msg.type() === 'error' && !RESOURCE_NOISE.test(text) && !isAllowed(allowed, text)) {
