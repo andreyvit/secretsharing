@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Secret Sharing</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+	<symbol id="i-lock" viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 8 0v3" /><rect x="5" y="11" width="14" height="10" rx="2.5" /></symbol>
+	<symbol id="i-clip" viewBox="0 0 24 24"><path d="M16 7v9a4 4 0 0 1-8 0V6a2.5 2.5 0 0 1 5 0v9a1 1 0 0 1-2 0V8" /></symbol>
+	<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M15 9V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h4" /></symbol>
+	<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12c3-5.5 6.5-7 10-7s7 1.5 10 7c-3 5.5-6.5 7-10 7s-7-1.5-10-7z" /><circle cx="12" cy="12" r="3" /></symbol>
+	<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
+	<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></symbol>
+	<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9" /></symbol>
+	<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></symbol>
+</svg>
+<a href="#main" class="skip" data-t="skip"></a>
+<header>
+  <label><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg><select id="language" aria-label="Language">
+    <option value="en">English</option><option value="de">Deutsch</option>
+    <option value="es">Español</option><option value="fr">Français</option>
+    <option value="pt-BR">Português</option>
+  </select><span id="locale"></span></label>
+  <button id="theme"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button>
+</header>
+<main id="main">
+  <section id="compose" hidden>
+    <p class="eyebrow"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="eyebrow"></span></p>
+    <h1 data-t="title"></h1>
+    <form>
+      <textarea id="secret" rows="6" spellcheck="false" autocomplete="off"></textarea>
+      <div id="drop" class="drop">
+        <input type="file" id="files" class="sr-only" multiple>
+        <label for="files" class="btn btn-secondary btn-small"><svg class="ico" aria-hidden="true"><use href="#i-clip"/></svg><span data-t="addFiles"></span></label>
+        <span data-t="dropFiles"></span>
+      </div>
+      <ul id="uploads" class="files"></ul>
+      <button id="create" class="btn btn-primary btn-block" disabled><span data-t="create"></span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+      <small data-t="expiry"></small>
+    </form>
+  </section>
+  <section id="result" hidden>
+    <h1 data-t="ready"></h1>
+    <p class="lead" data-t="share"></p>
+    <textarea id="link" readonly rows="2" spellcheck="false"></textarea>
+    <button id="copyLink" class="btn btn-primary btn-block"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="copyLink"></span></button>
+    <a href="/" data-t="another"></a>
+  </section>
+  <section id="open" hidden>
+    <p class="eyebrow"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="eyebrow"></span></p>
+    <h1 data-t="sent"></h1>
+    <p class="lead" data-t="reopen"></p>
+    <button id="read" class="btn btn-primary btn-block"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><span data-t="open"></span></button>
+  </section>
+  <section id="revealed" hidden>
+    <p class="eyebrow"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="eyebrow"></span></p>
+    <h1 data-t="revealedTitle"></h1>
+    <p class="lead" data-t="warning"></p>
+    <div id="message"><pre></pre><button id="copy" class="btn btn-secondary btn-small"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="copy"></span></button></div>
+    <ul id="downloads" class="files"></ul>
+    <button id="all" class="btn btn-secondary" data-t="downloadAll" hidden></button>
+    <button id="delete" class="btn btn-primary btn-block" data-t="done"></button>
+  </section>
+  <section id="gone" hidden>
+    <h1 data-t="goneTitle"></h1>
+    <p class="lead" data-t="gone"></p>
+    <a class="btn btn-secondary" href="/" data-t="sendOwn"></a>
+  </section>
+  <p id="status" role="status"></p>
+  <noscript>Enable JavaScript for browser encryption.</noscript>
+</main>
+<footer><span data-t="footerTagline"></span> <a href="https://github.com/andreyvit/secretsharing" data-t="source"></a></footer>
+<script type="application/json" id="translations">
+{
+  "en": {
+    "skip": "Skip to content",
+    "darkMode": "Dark mode",
+    "language": "Language",
+    "footerTagline": "Encrypted in your browser, server only ever stores ciphertext.",
+    "source": "Source.",
+    "eyebrow": "End-to-end encrypted",
+    "messagePlaceholder": "Paste a password, API key, or note",
+    "addFiles": "Attach files",
+    "dropFiles": "10 files · 10 MB total",
+    "copy": "Copy",
+    "another": "Share another secret",
+    "open": "Open secret",
+    "revealedTitle": "Your |secret|",
+    "downloadAll": "Download all",
+    "goneTitle": "Secret |unavailable|",
+    "sendOwn": "Share a secret",
+    "copied": "Copied",
+    "copyFailed": "Couldn’t copy automatically. It’s selected: press Ctrl+C (⌘C on Mac).",
+    "tooMany": "Too many requests right now. Wait a moment, then try again.",
+    "network": "Couldn’t reach the server. Check your connection.",
+    "verify": "Couldn’t verify this secret. The link may be incomplete or wrong; ask the sender to resend it.",
+    "badFragment": "This link is missing its key, so the secret can’t be decrypted. Check that you copied the whole link, including everything after the #.",
+    "download": "Download",
+    "remove": "Remove",
+    "tooLarge": "This secret is too large for this server.",
+    "noCrypto": "Open this page over HTTPS to use browser encryption.",
+    "encrypting": "Encrypting…",
+    "retrieving": "Retrieving…",
+    "ready": "Your link is |ready|",
+    "sent": "Someone sent you a |secret|",
+    "copyLink": "Copy link",
+    "title": "Share a |secret",
+    "create": "Create link",
+    "expiry": "Anyone with the link can open it until it’s deleted or expires in 7 days.",
+    "share": "Anyone with the link can open or delete the secret. It expires in 7 days.",
+    "reopen": "You can reopen it until it’s deleted or expires.",
+    "warning": "Deleting the secret disables the link for everyone.",
+    "done": "Done, delete this secret",
+    "gone": "This secret was deleted or has expired.",
+    "deleted": "Secret |deleted"
+  },
+  "de": {
+    "skip": "Zum Inhalt springen",
+    "darkMode": "Dunkler Modus",
+    "language": "Sprache",
+    "footerTagline": "Im Browser verschlüsselt. Der Server speichert nur verschlüsselte Daten.",
+    "source": "Quellcode.",
+    "eyebrow": "Ende-zu-Ende-verschlüsselt",
+    "messagePlaceholder": "Passwort, API-Schlüssel oder Notiz einfügen",
+    "addFiles": "Dateien anhängen",
+    "dropFiles": "10 Dateien · 10 MB gesamt",
+    "copy": "Kopieren",
+    "another": "Weiteres Geheimnis teilen",
+    "open": "Geheimnis öffnen",
+    "revealedTitle": "Dein |Geheimnis|",
+    "downloadAll": "Alle herunterladen",
+    "goneTitle": "Geheimnis |nicht verfügbar|",
+    "sendOwn": "Geheimnis teilen",
+    "copied": "Kopiert",
+    "copyFailed": "Automatisches Kopieren hat nicht geklappt. Der Text ist markiert: drück Strg+C (⌘C auf dem Mac).",
+    "tooMany": "Gerade zu viele Anfragen. Warte einen Moment und versuch es dann erneut.",
+    "network": "Der Server ist nicht erreichbar. Prüf deine Verbindung.",
+    "verify": "Dieses Geheimnis konnte nicht geprüft werden. Der Link ist vielleicht unvollständig oder falsch; bitte die absendende Person, ihn noch einmal zu schicken.",
+    "badFragment": "Diesem Link fehlt sein Schlüssel, deshalb kann das Geheimnis nicht entschlüsselt werden. Prüf, ob du den ganzen Link kopiert hast, einschließlich allem nach dem #.",
+    "download": "Herunterladen",
+    "remove": "Entfernen",
+    "tooLarge": "Dieses Geheimnis ist zu groß für diesen Server.",
+    "noCrypto": "Öffne diese Seite über HTTPS für die Verschlüsselung im Browser.",
+    "encrypting": "Wird verschlüsselt…",
+    "retrieving": "Wird abgerufen…",
+    "ready": "Dein Link ist |bereit|",
+    "sent": "Du hast ein |Geheimnis| erhalten",
+    "copyLink": "Link kopieren",
+    "title": "Ein |Geheimnis teilen",
+    "create": "Link erstellen",
+    "expiry": "Jeder mit dem Link kann das Geheimnis öffnen, bis es gelöscht wird oder nach 7 Tagen abläuft.",
+    "share": "Jeder mit dem Link kann das Geheimnis öffnen oder löschen. Es läuft in 7 Tagen ab.",
+    "reopen": "Du kannst es erneut öffnen, bis es gelöscht wird oder abläuft.",
+    "warning": "Das Löschen deaktiviert den Link für alle.",
+    "done": "Fertig, Geheimnis löschen",
+    "gone": "Dieses Geheimnis wurde gelöscht oder ist abgelaufen.",
+    "deleted": "Geheimnis |gelöscht"
+  },
+  "es": {
+    "skip": "Saltar al contenido",
+    "darkMode": "Modo oscuro",
+    "language": "Idioma",
+    "footerTagline": "Cifrado en tu navegador. El servidor solo guarda datos cifrados.",
+    "source": "Código fuente.",
+    "eyebrow": "Cifrado de extremo a extremo",
+    "messagePlaceholder": "Pega una contraseña, una clave de API o una nota",
+    "addFiles": "Adjuntar archivos",
+    "dropFiles": "10 archivos · 10 MB en total",
+    "copy": "Copiar",
+    "another": "Compartir otro secreto",
+    "open": "Abrir el secreto",
+    "revealedTitle": "Tu |secreto|",
+    "downloadAll": "Descargar todo",
+    "goneTitle": "Secreto |no disponible|",
+    "sendOwn": "Compartir un secreto",
+    "copied": "Copiado",
+    "copyFailed": "No se pudo copiar automáticamente. Está seleccionado: pulsa Ctrl+C (⌘C en Mac).",
+    "tooMany": "Demasiadas solicitudes en este momento. Espera un poco y vuelve a intentarlo.",
+    "network": "No se pudo conectar con el servidor. Comprueba tu conexión.",
+    "verify": "No se pudo verificar este secreto. Puede que el enlace esté incompleto o sea incorrecto; pide al remitente que te lo vuelva a enviar.",
+    "badFragment": "A este enlace le falta su clave, así que el secreto no se puede descifrar. Comprueba que copiaste el enlace entero, incluido todo lo que va después de #.",
+    "download": "Descargar",
+    "remove": "Quitar",
+    "tooLarge": "Este secreto es demasiado grande para este servidor.",
+    "noCrypto": "Abre esta página con HTTPS para cifrar en el navegador.",
+    "encrypting": "Cifrando…",
+    "retrieving": "Recuperando…",
+    "ready": "Tu enlace está |listo|",
+    "sent": "Te han enviado un |secreto|",
+    "copyLink": "Copiar enlace",
+    "title": "Comparte un |secreto",
+    "create": "Crear enlace",
+    "expiry": "Cualquiera con el enlace puede abrirlo hasta que se elimine o caduque en 7 días.",
+    "share": "Cualquiera con el enlace puede abrir o eliminar el secreto. Caduca en 7 días.",
+    "reopen": "Puedes volver a abrirlo hasta que se elimine o caduque.",
+    "warning": "Al eliminar el secreto, el enlace deja de funcionar para todos.",
+    "done": "Listo, eliminar el secreto",
+    "gone": "Este secreto se eliminó o ha caducado.",
+    "deleted": "Secreto |eliminado"
+  },
+  "fr": {
+    "skip": "Aller au contenu",
+    "darkMode": "Mode sombre",
+    "language": "Langue",
+    "footerTagline": "Chiffré dans votre navigateur. Le serveur ne conserve que les données chiffrées.",
+    "source": "Code source.",
+    "eyebrow": "Chiffré de bout en bout",
+    "messagePlaceholder": "Collez un mot de passe, une clé API ou une note",
+    "addFiles": "Joindre des fichiers",
+    "dropFiles": "10 fichiers · 10 Mo en tout",
+    "copy": "Copier",
+    "another": "Partager un autre secret",
+    "open": "Ouvrir le secret",
+    "revealedTitle": "Votre |secret|",
+    "downloadAll": "Tout télécharger",
+    "goneTitle": "Secret |indisponible|",
+    "sendOwn": "Partager un secret",
+    "copied": "Copié",
+    "copyFailed": "Impossible de copier automatiquement. Le texte est sélectionné : appuyez sur Ctrl+C (⌘C sur Mac).",
+    "tooMany": "Trop de requêtes pour le moment. Patientez un instant, puis réessayez.",
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion.",
+    "verify": "Impossible de vérifier ce secret. Le lien est peut-être incomplet ou erroné ; demandez à l’expéditeur de vous le renvoyer.",
+    "badFragment": "Il manque la clé à ce lien, le secret ne peut donc pas être déchiffré. Vérifiez que vous avez copié le lien en entier, y compris tout ce qui suit le #.",
+    "download": "Télécharger",
+    "remove": "Retirer",
+    "tooLarge": "Ce secret est trop volumineux pour ce serveur.",
+    "noCrypto": "Ouvrez cette page en HTTPS pour le chiffrement dans le navigateur.",
+    "encrypting": "Chiffrement…",
+    "retrieving": "Récupération…",
+    "ready": "Votre lien est |prêt|",
+    "sent": "Vous avez reçu un |secret|",
+    "copyLink": "Copier le lien",
+    "title": "Partager un |secret",
+    "create": "Créer le lien",
+    "expiry": "Toute personne ayant le lien peut l’ouvrir jusqu’à sa suppression ou son expiration dans 7 jours.",
+    "share": "Toute personne ayant le lien peut ouvrir ou supprimer le secret. Il expire dans 7 jours.",
+    "reopen": "Vous pouvez le rouvrir jusqu’à sa suppression ou son expiration.",
+    "warning": "La suppression désactive le lien pour tout le monde.",
+    "done": "Terminé, supprimer le secret",
+    "gone": "Ce secret a été supprimé ou a expiré.",
+    "deleted": "Secret |supprimé"
+  },
+  "pt-BR": {
+    "skip": "Pular para o conteúdo",
+    "darkMode": "Modo escuro",
+    "language": "Idioma",
+    "footerTagline": "Criptografado no navegador. O servidor só armazena dados criptografados.",
+    "source": "Código-fonte.",
+    "eyebrow": "Criptografia de ponta a ponta",
+    "messagePlaceholder": "Cole uma senha, uma chave de API ou uma nota",
+    "addFiles": "Anexar arquivos",
+    "dropFiles": "10 arquivos · 10 MB no total",
+    "copy": "Copiar",
+    "another": "Compartilhar outro segredo",
+    "open": "Abrir o segredo",
+    "revealedTitle": "Seu |segredo|",
+    "downloadAll": "Baixar tudo",
+    "goneTitle": "Segredo |indisponível|",
+    "sendOwn": "Compartilhar um segredo",
+    "copied": "Copiado",
+    "copyFailed": "Não foi possível copiar automaticamente. O texto está selecionado: aperte Ctrl+C (⌘C no Mac).",
+    "tooMany": "Muitos pedidos agora. Espere um pouco e tente de novo.",
+    "network": "Não foi possível conectar ao servidor. Verifique sua conexão.",
+    "verify": "Não foi possível verificar este segredo. O link pode estar incompleto ou errado; peça a quem enviou que mande de novo.",
+    "badFragment": "Falta a chave neste link, então o segredo não pode ser descriptografado. Confira se você copiou o link inteiro, incluindo tudo depois do #.",
+    "download": "Baixar",
+    "remove": "Remover",
+    "tooLarge": "Este segredo é grande demais para este servidor.",
+    "noCrypto": "Abra esta página via HTTPS para usar a criptografia no navegador.",
+    "encrypting": "Criptografando…",
+    "retrieving": "Buscando…",
+    "ready": "Seu link está |pronto|",
+    "sent": "Você recebeu um |segredo|",
+    "copyLink": "Copiar link",
+    "title": "Compartilhe um |segredo",
+    "create": "Criar link",
+    "expiry": "Qualquer pessoa com o link pode abrir até que o segredo seja excluído ou expire em 7 dias.",
+    "share": "Qualquer pessoa com o link pode abrir ou excluir o segredo. Ele expira em 7 dias.",
+    "reopen": "Você pode reabrir até que ele seja excluído ou expire.",
+    "warning": "Excluir o segredo desativa o link para todos.",
+    "done": "Pronto, excluir o segredo",
+    "gone": "Este segredo foi excluído ou expirou.",
+    "deleted": "Segredo |excluído"
+  }
+}
+</script>
+</body>
+</html>
