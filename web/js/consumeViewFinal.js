@@ -9,20 +9,9 @@
   const status = window.goneConsumeViewStatus;
   const messages = window.goneConsumeViewMessages;
   const files = window.goneConsumeViewFiles;
-  const mask = window.goneConsumeViewMask;
-
-  // headingFor returns the revealed heading as a message key and args.
-  function headingFor(decoded) {
-    const n = decoded.files.length;
-    if (decoded.message && n) return { key: 'js.consume.headingSecretFiles', args: { count: n } };
-    if (n) return { key: 'js.consume.headingFiles', args: { count: n } };
-    return { key: 'js.consume.headingSecret' };
-  }
 
   function showDecoded(decoded) {
     status.hideProgress();
-    const heading = headingFor(decoded);
-    ctx.i18n.set(dom.revealedHeading, heading.key, heading.args);
     messages.showMessage(decoded.message);
     files.showFiles(decoded.files);
     state.revealed = true;
@@ -38,16 +27,19 @@
     if (state.plaintext) state.plaintext.fill(0);
     if (!state.revealed) return;
     state.revealed = false;
-    mask.clear();
+    if (dom.output) dom.output.textContent = '';
+    if (dom.messagePanel) dom.messagePanel.hidden = true;
     files.clear();
     messages.switchTo('gone');
   }
 
   window.goneConsumeViewFinal = Object.freeze({
-    headingFor: headingFor,
     showDecoded: showDecoded,
     showGone: function () { messages.switchTo('gone'); },
-    showAckResult: function (ok) { if (!ok && dom.ackWarning) dom.ackWarning.hidden = false; },
+    showAckResult: function (ok) {
+      if (dom.deleted) dom.deleted.hidden = !ok;
+      if (dom.ackWarning) dom.ackWarning.hidden = ok;
+    },
     guardUnload: function (ev) { if (state.pending <= 0) return; ev.preventDefault(); ev.returnValue = ''; },
     keepPlaintext: function (bytes) { state.plaintext = bytes; },
     cleanup: cleanup

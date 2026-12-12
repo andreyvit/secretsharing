@@ -84,34 +84,11 @@ func TestStoreDeadRowDeletesBlob(t *testing.T) {
 			_, err := s.Claim(f.ctx, id, "claim", false, time.Unix(1700000060, 0))
 			return err
 		},
-		"status": func(s *store.Store, f storeFixture) error {
-			_, err := s.Status(f.ctx, id, storeTestManageHash)
-			return err
-		},
-		"revoke": func(s *store.Store, f storeFixture) error { return s.Revoke(f.ctx, id, storeTestManageHash) },
 	})
 }
 
-func TestStoreDeadReplyDeletesBlob(t *testing.T) {
-	answeredLongAgo := func(t *testing.T, f storeFixture) *store.Store {
-		now := time.Unix(1700000000, 0).UTC()
-		reqCreate(t, f, now)
-		if _, err := reqFill(f, []byte("larger than inline")); err != nil {
-			t.Fatalf("Fill: %v", err)
-		}
-		return storeAt(t, f, now.Add(31*time.Minute))
-	}
-	storeRunDeadOps(t, reqID, answeredLongAgo, map[string]storeDeadOp{
-		"claim reply": func(s *store.Store, f storeFixture) error {
-			_, err := s.ClaimReply(f.ctx, reqID, reqManageHash, "claim", false, time.Unix(1700005000, 0))
-			return err
-		},
-		"cancel": func(s *store.Store, f storeFixture) error { return s.CancelRequest(f.ctx, reqID, reqManageHash) },
-	})
-}
-
-func TestStoreSweepDeadWithoutBlobStorage(t *testing.T) {
-	s := store.New(storeMockIndex{statusErr: store.ErrDeadExternal}, nil, storeFixedClock{now: time.Now()}, 4)
-	_, err := s.Status(t.Context(), "id", "manage")
+func TestStoreSweepDeadExternalClaim(t *testing.T) {
+	s := store.New(storeMockIndex{claimErr: store.ErrDeadExternal}, &storeMockBlobStore{}, storeFixedClock{now: time.Now()}, 4)
+	_, err := s.Claim(t.Context(), "id", "claim", false, time.Now())
 	storeAssertPlainNotFound(t, err)
 }

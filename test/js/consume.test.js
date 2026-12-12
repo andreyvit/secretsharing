@@ -77,7 +77,6 @@ test('nothing is fetched until Open; then fetch, decrypt, decode files and ackno
   assert.equal(typeof env.windowListeners.pagehide, 'function');
   await waitFor(() => calls.length === 2);
   await waitFor(() => $('view-revealed').hidden === false);
-  assert.equal($('revealed-heading').textContent, 'Here\u2019s your secret and a file.');
   assert.equal($('secret-output').textContent, 'top secret');
   assert.equal($('file-output-list').children.length, 1);
   assert.equal($('ack-warning').hidden, true);
@@ -98,7 +97,6 @@ test('a failed acknowledgement shows the warning', async (t) => {
   const { $, open } = boot(t, BASE + ID + s.frag);
   open();
   await waitFor(() => !$('ack-warning').hidden);
-  assert.equal($('revealed-heading').textContent, 'Here\u2019s your secret.');
   assert.equal($('secret-output').textContent, 'just text');
 });
 

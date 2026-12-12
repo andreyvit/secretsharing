@@ -36,6 +36,17 @@ test('the QR code is opt-in on the result page', async ({ page }) => {
 test('one fixed lifetime and no secondary password', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('[name=ttl], input[type=password]')).toHaveCount(0);
-  await expect(page.locator('[data-i18n="compose.ttlHint"]')).toContainText('7 days');
+  await expect(page.locator('[data-i18n="compose.submitHint"]')).toContainText('7 days');
   await expect(page.locator('#secret-files')).toHaveCount(1);
+});
+
+test('the compact layout fits mobile and remembers the theme', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 810 });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  await expect(page.locator('.site .brand, .rail, #manage-disclosure, nav')).toHaveCount(0);
+  await page.locator('#theme-toggle').click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
 });

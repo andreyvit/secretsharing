@@ -24,8 +24,6 @@ const (
 // method:
 //   - GET /api/secret/{id} claims (or re-fetches with an existing claim) the ciphertext.
 //   - DELETE /api/secret/{id} acknowledges receipt and permanently deletes the secret.
-//   - GET /api/secret/{id}/status reports a pending secret to its sender.
-//   - POST /api/secret/{id}/revoke deletes a pending secret for its sender.
 //
 // Any other action segment is 404; a known action with the wrong method is 405.
 //
@@ -69,14 +67,6 @@ func (h *Handler) dispatchConsumeSecretRoute(w http.ResponseWriter, r *http.Requ
 	switch route.action {
 	case "":
 		h.dispatchSecret(w, r, route.id)
-	case "status":
-		if h.allowMethod(w, r, http.MethodGet) {
-			h.handleStatusSecret(w, r, route.id)
-		}
-	case "revoke":
-		if h.allowMethod(w, r, http.MethodPost) {
-			h.handleRevokeSecret(w, r, route.id)
-		}
 	default:
 		h.writeError(r.Context(), w, http.StatusNotFound, "not found")
 	}

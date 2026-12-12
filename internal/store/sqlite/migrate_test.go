@@ -7,8 +7,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/andreyvit/secretsharing/internal/app"
 )
 
 // sqliteDBUserVersion reads PRAGMA user_version through a *sql.DB.
@@ -83,12 +81,12 @@ func sqliteRunMigrateUpgradePath(t *testing.T, setup string) {
 	db := sqliteOpenTestDB(t)
 	now := time.Now().UTC()
 	sqliteApplyMigrateSetup(t, db, setup, now)
-	ix, err := New(db)
+	_, err := New(db)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
 	sqliteAssertFullyMigrated(t, db)
-	sqliteAssertMigratedLegacyRow(t, db, ix, setup, now)
+	sqliteAssertMigratedLegacyRow(t, db, setup)
 }
 
 // sqliteApplyMigrateSetup applies optional legacy schema SQL.
@@ -119,21 +117,16 @@ func sqliteApplyMigrateSetup(t *testing.T, db *sql.DB, setup string, now time.Ti
 // Parameters:
 //   - t: test handle used for failure reporting.
 //   - db: database under test.
-//   - ix: migrated index.
 //   - setup: setup SQL used by the case.
-//   - now: current time used for status checks.
 //
 // Returns: none; failures abort the test.
-func sqliteAssertMigratedLegacyRow(t *testing.T, db *sql.DB, ix *Index, setup string, now time.Time) {
+func sqliteAssertMigratedLegacyRow(t *testing.T, db *sql.DB, setup string) {
 	t.Helper()
 	if setup == "" {
 		return
 	}
 	if !sqliteRowExists(t, db, "legacy") {
 		t.Fatalf("legacy row lost in migration")
-	}
-	if _, err := ix.Status(context.Background(), "legacy", sqliteTestManageHash, now); !errors.Is(err, app.ErrNotFound) {
-		t.Fatalf("legacy row Status err = %v, want not found", err)
 	}
 }
 

@@ -27,12 +27,6 @@ func TestServiceCreateSecretSuccess(t *testing.T) {
 // assertCreatedSecret verifies successful CreateSecret outputs and store inputs.
 func assertCreatedSecret(t *testing.T, ms *mockStore, created Created, wantExpires time.Time, wantSize int64) {
 	t.Helper()
-	if _, err := domain.ParseManageToken(created.ManageToken.String()); err != nil {
-		t.Fatalf("manage token invalid: %v", err)
-	}
-	if ms.savedManageHash != created.ManageToken.Hash() {
-		t.Fatalf("saved manage hash mismatch")
-	}
 	if !created.ID.Valid() {
 		t.Fatalf("returned id invalid: %s", created.ID)
 	}

@@ -25,36 +25,6 @@ import (
 //   - error: always nil.
 func (r *recordingIndex) ListExternalIDs(context.Context) ([]string, error) { return nil, nil }
 
-// Status reports that the requested secret does not exist.
-//
-// Parameters:
-//   - context.Context: the request context.
-//   - string: the secret ID.
-//   - string: the management token.
-//   - time.Time: the current time.
-//
-// Returns:
-//   - app.SecretStatus: the zero status.
-//   - error: app.ErrNotFound.
-func (r *recordingIndex) Status(context.Context, string, string, time.Time) (app.SecretStatus, error) {
-	return app.SecretStatus{}, app.ErrNotFound
-}
-
-// Revoke reports that the requested secret does not exist.
-//
-// Parameters:
-//   - context.Context: the request context.
-//   - string: the secret ID.
-//   - string: the management token.
-//   - time.Time: the current time.
-//
-// Returns:
-//   - bool: always false.
-//   - error: app.ErrNotFound.
-func (r *recordingIndex) Revoke(context.Context, string, string, time.Time) (bool, error) {
-	return false, app.ErrNotFound
-}
-
 type recordingBlobStorage struct {
 	wrote bool
 	data  []byte
@@ -114,7 +84,7 @@ func TestLoadTemplates(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loadTemplatesFrom error: %v", err)
 	}
-	if tmpls.index == nil || tmpls.about == nil || tmpls.secret == nil || tmpls.manage == nil || tmpls.errorPage == nil {
+	if tmpls.index == nil || tmpls.secret == nil || tmpls.errorPage == nil {
 		t.Fatalf("expected all templates non-nil")
 	}
 }
@@ -133,9 +103,7 @@ func TestBuildService(t *testing.T) {
 	if s.ClaimLease != 75*time.Second {
 		t.Fatalf("ClaimLease mismatch got %v", s.ClaimLease)
 	}
-	if s.Requests != nil {
-		t.Fatalf("requests enabled for an index without request support")
-	}
+
 }
 
 // TestBuildServiceUsesConfiguredInlineThreshold validates blob threshold wiring.

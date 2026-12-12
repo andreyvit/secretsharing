@@ -132,8 +132,7 @@ func classifyCreateError(err error) (int, string) {
 }
 
 // handleCreateSecret implements POST /api/secret. It delegates validation to
-// parseAndValidateCreate and responds 201 with the secret ID, expiry, and the
-// sender's manage token. The manage token is never logged.
+// parseAndValidateCreate and responds 201 with the secret ID, and expiry.
 //
 // Parameters:
 //   - w: response writer.
@@ -164,9 +163,8 @@ func (h *Handler) handleCreateSecret(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusCreated)
 	_ = json.NewEncoder(w).Encode(struct {
-		ID          string    `json:"id"`
-		ExpiresAt   time.Time `json:"expires_at"`
-		ManageToken string    `json:"manage_token"`
-	}{ID: created.ID.String(), ExpiresAt: created.ExpiresAt, ManageToken: created.ManageToken.String()})
+		ID        string    `json:"id"`
+		ExpiresAt time.Time `json:"expires_at"`
+	}{ID: created.ID.String(), ExpiresAt: created.ExpiresAt})
 	clog.Info("create", "action", "success", "ttl_secs", int(meta.ttl.Seconds()))
 }

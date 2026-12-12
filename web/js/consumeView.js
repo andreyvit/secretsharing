@@ -27,6 +27,5 @@
     guardUnload: finalView.guardUnload,
     keepPlaintext: finalView.keepPlaintext,
     cleanup: finalView.cleanup,
-    headingFor: finalView.headingFor
   });
 })();

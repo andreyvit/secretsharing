@@ -1,10 +1,5 @@
 'use strict';
 
-// Fragment hygiene: the link key (/secret/{id}#v1:...), the manage token
-// (/manage/{id}#...) and the reply fill token are read once by the page, then
-// removed from the address bar so they do not linger in history or session
-// restore. The page keeps its in-memory copy, so the link still works; a
-// reload of the cleaned URL shows the "incomplete link" state instead.
 
 const { test, expect } = require('./fixtures');
 const { sendSecret, reveal } = require('./helpers');
@@ -50,57 +45,4 @@ test('reloading the cleaned secret URL says the link is incomplete, without clai
   await expect(recipient.locator('#view-revealed')).toBeVisible();
   expect(await reveal(recipient)).toBe('still there');
   expect(claims).toBe(1);
-});
-
-test('the manage page drops the token from the URL and keeps working', async ({ page, newPerson }) => {
-  const sent = await sendSecret(page, { text: 'manage me' });
-  const sender = await newPerson();
-  await sender.goto(sent.manage);
-  await expect(sender).toHaveURL(NO_HASH);
-  await expect(sender.locator('#view-pending')).toBeVisible();
-
-  // The token is still held in memory for the next call.
-  await sender.locator('#check-again').click();
-  await expect(sender.locator('#view-pending')).toBeVisible();
-  await sender.locator('#delete-now').click();
-  await sender.locator('#delete-yes').click();
-  await expect(sender.locator('#view-deleted')).toBeVisible();
-
-  await sender.reload();
-  await expect(sender.locator('#check-error')).toBeVisible();
-  await expect(sender.locator('#check-retry')).toBeHidden();
-});
-
-test('the reply page drops the key and fill token, and the reply still sends', async ({ page, newPerson }) => {
-  await page.goto('/request');
-  await page.locator('#request-label').fill('hygiene');
-  await page.locator('#create-request-btn').click();
-  await expect(page.locator('#view-created')).toBeVisible();
-  const link = await page.locator('#reply-link').inputValue();
-  expect(link).toMatch(/#v3:/);
-
-  const replier = await newPerson();
-  await replier.goto(link);
-  await expect(replier).toHaveURL(NO_HASH);
-  await expect(replier.locator('#compose')).toBeVisible();
-  await replier.locator('#secret').fill('reply text');
-  await replier.locator('#create-secret button[type=submit]').click();
-  await expect(replier.locator('#view-sent')).toBeVisible();
-
-  await replier.reload();
-  await expect(replier.locator('#check-error')).toBeVisible();
-  await expect(replier.locator('#check-retry')).toBeHidden();
-});
-
-test('pasting the manage link into the same tab recovers the invalid-link page', async ({ page, newPerson }) => {
-  const sent = await sendSecret(page, { text: 'manage again' });
-  const sender = await newPerson();
-  await sender.goto(sent.manage);
-  await expect(sender.locator('#view-pending')).toBeVisible();
-  await sender.reload();
-  await expect(sender.locator('#check-error')).toBeVisible();
-
-  await sender.goto(sent.manage);
-  await expect(sender).toHaveURL(NO_HASH);
-  await expect(sender.locator('#view-pending')).toBeVisible();
 });

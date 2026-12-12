@@ -118,19 +118,3 @@ func TestStoreReconcileKeepsBlobOfPendingSave(t *testing.T) {
 	claimed, body := storeClaim(t, f, id, "claim-hash", false, now.Add(time.Minute))
 	storeAssertClaim(t, claimed, body, data, meta, now.Add(time.Minute))
 }
-
-func TestStoreReconcileKeepsBlobOfPendingFill(t *testing.T) {
-	now := time.Now().UTC()
-	f := storeNewFixture(t, now, 4)
-	reqCreate(t, f, now)
-	reply := []byte("external-reply")
-	storeReconcileDuringWrite(t, f, reqID, reply, func(r io.Reader) error {
-		_, err := f.store.Fill(f.ctx, reqID, reqFillHash, app.Meta{Version: 3, NonceB64u: "n"}, r, int64(len(reply)))
-		return err
-	})
-	if c, err := f.store.ClaimReply(f.ctx, reqID, reqManageHash, "claim", false, now.Add(time.Minute)); err != nil {
-		t.Fatalf("ClaimReply: %v", err)
-	} else {
-		_ = c.Body.Close()
-	}
-}

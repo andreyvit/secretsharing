@@ -29,7 +29,6 @@ const TTL = 7 * 24 * time.Hour
 // Service orchestrates secret creation and one-time consumption using the injected store and clock.
 type Service struct {
 	Store      SecretStore
-	Requests   RequestStore // optional secret-request storage; nil disables requests
 	Clock      Clock
 	MaxBytes   int64
 	ClaimLease time.Duration // window to retry and acknowledge a claim; DefaultClaimLease if <= 0
@@ -51,62 +50,8 @@ type Metrics interface {
 
 // Created is returned by Service.CreateSecret.
 type Created struct {
-	ID          domain.SecretID    // new secret identifier
-	ExpiresAt   time.Time          // TTL deadline
-	ManageToken domain.ManageToken // sender's bearer token for Status and Revoke
-}
-
-// Status reports a pending secret to the sender holding its manage token.
-//
-// Parameters:
-//   - ctx: request context.
-//   - idStr: secret ID.
-//   - tokenStr: manage token issued by CreateSecret.
-//
-// Returns the secret's timestamps, or domain.ErrInvalidID,
-// domain.ErrInvalidManage, ErrNotFound, or a storage error.
-func (s *Service) Status(ctx context.Context, idStr, tokenStr string) (SecretStatus, error) {
-	tok, err := parseManage(idStr, tokenStr)
-	if err != nil {
-		return SecretStatus{}, err
-	}
-	return s.Store.Status(ctx, idStr, tok.Hash())
-}
-
-// Revoke permanently deletes a pending secret on behalf of its sender, even if
-// a recipient holds an active claim lease.
-//
-// Parameters:
-//   - ctx: request context.
-//   - idStr: secret ID.
-//   - tokenStr: manage token issued by CreateSecret.
-//
-// Returns nil on deletion, or domain.ErrInvalidID, domain.ErrInvalidManage,
-// ErrNotFound, or a storage error.
-func (s *Service) Revoke(ctx context.Context, idStr, tokenStr string) error {
-	tok, err := parseManage(idStr, tokenStr)
-	if err != nil {
-		return err
-	}
-	if err = s.Store.Revoke(ctx, idStr, tok.Hash()); err != nil {
-		return err
-	}
-	s.inc("secrets_revoked_total")
-	return nil
-}
-
-// parseManage validates a secret ID and manage token pair.
-//
-// Parameters:
-//   - idStr: secret ID.
-//   - tokenStr: manage token.
-//
-// Returns the parsed token, or domain.ErrInvalidID / domain.ErrInvalidManage.
-func parseManage(idStr, tokenStr string) (domain.ManageToken, error) {
-	if _, err := domain.ParseID(idStr); err != nil {
-		return "", domain.ErrInvalidID
-	}
-	return domain.ParseManageToken(tokenStr)
+	ID        domain.SecretID // new secret identifier
+	ExpiresAt time.Time       // TTL deadline
 }
 
 // inc increments a named counter when metrics are configured. Names are
@@ -212,4 +157,12 @@ func (s *Service) claimLease() time.Duration {
 		return DefaultClaimLease
 	}
 	return s.ClaimLease
+}
+func claimToken(claimStr string) (domain.ClaimToken, bool, error) {
+	if claimStr == "" {
+		tok, err := domain.NewClaimToken()
+		return tok, false, err
+	}
+	tok, err := domain.ParseClaimToken(claimStr)
+	return tok, true, err
 }

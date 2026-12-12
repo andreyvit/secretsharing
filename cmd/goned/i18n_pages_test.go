@@ -15,7 +15,7 @@ import (
 )
 
 // i18nPagePaths are every page, rendered in each locale.
-var i18nPagePaths = []string{"/", "/about", "/secret/x", "/manage/x", "/request", "/request/x", "/reply/x", "/no-such-page"}
+var i18nPagePaths = []string{"/", "/secret/x", "/no-such-page"}
 
 // getIn renders path with a saved locale and an Accept-Language header.
 //

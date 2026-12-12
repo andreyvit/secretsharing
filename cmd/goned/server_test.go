@@ -137,9 +137,7 @@ func TestBuildHandler_NilErrorPage(t *testing.T) {
 	cfg := &config.Config{MaxBytes: 1024}
 	tmpls := &templates{
 		index:  httpx.LocalizedTemplate{"en": template.Must(template.New("index").Parse("i"))},
-		about:  httpx.LocalizedTemplate{"en": template.Must(template.New("about").Parse("a"))},
 		secret: httpx.LocalizedTemplate{"en": template.Must(template.New("secret").Parse("s"))},
-		manage: httpx.LocalizedTemplate{"en": template.Must(template.New("manage").Parse("m"))},
 	}
 	h := buildHandler(cfg, buildService(idx, stubBlobStorage{}, cfg, realClock{}), db, blobDir, tmpls, wembed.Assets).Router()
 	rr := httptest.NewRecorder()

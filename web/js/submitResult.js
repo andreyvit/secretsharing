@@ -1,7 +1,7 @@
 'use strict';
 
 // Result view shown after a secret is created: fills the server-rendered
-// #result view with the share link and expiry, wires the copy button, and
+// #result view with the share link, wires the copy button, and
 // swaps it in for #compose. Requires window.goneUtil and window.goneI18n; uses
 // window.goneResultQr for the opt-in QR code when it is loaded. Exposed as
 // window.goneResultPanel.
@@ -18,13 +18,6 @@
     input.select();
   }
 
-  // setExpiry writes a human expiry and the machine-readable datetime.
-  function setExpiry(node, expiresAt) {
-    if (!node) return;
-    const when = new Date(expiresAt);
-    window.goneI18n.value(node, { date: when.toISOString(), style: 'datetime' });
-    node.setAttribute('datetime', when.toISOString());
-  }
 
   function wireCopy(btn, input, status, message) {
     btn.addEventListener('click', async function () {
@@ -40,23 +33,6 @@
     wireCopy(btn, input, status, message);
   }
 
-  // showManage fills the collapsed "Manage this secret" section, or hides it
-  // when there is no manage link (for example an older server).
-  function showManage(url) {
-    const section = byId('manage-disclosure');
-    const input = byId('manage-link');
-    const btn = byId('copy-manage');
-    if (!util.allPresent([section, input, btn])) return;
-    section.open = false;
-    if (!url) {
-      section.hidden = true;
-      input.value = '';
-      return;
-    }
-    input.value = url;
-    wireOnce(btn, input, byId('manage-copy-status'), 'js.result.manageCopied');
-    section.hidden = false;
-  }
 
   // showQr offers the opt-in QR code for the share link, closed. The button
   // stays hidden when the QR module or its markup is missing.
@@ -68,7 +44,7 @@
 
   // show fills and reveals the result view, hiding the compose view.
   //
-  // opts: {shareURL, manageURL = '', expiresAt, focus = true}.
+  // opts: {shareURL, focus = true}.
   // Returns the result view, or null when the page lacks it.
   function show(opts) {
     const view = byId('result');
@@ -76,13 +52,19 @@
     const btn = byId('copy-link');
     if (!util.allPresent([view, input, btn])) return null;
     input.value = opts.shareURL;
-    setExpiry(byId('result-expiry'), opts.expiresAt);
     wireOnce(btn, input, byId('copy-status'), 'js.result.linkCopied');
     showQr(input);
-    showManage(opts.manageURL || '');
     const compose = byId('compose');
     if (compose) compose.hidden = true;
     view.hidden = false;
+    if (input.style) {
+      const fit = function () {
+        input.style.height = 'auto';
+        input.style.height = (input.scrollHeight + 2) + 'px';
+      };
+      fit();
+      window.addEventListener('resize', fit);
+    }
     window.goneI18n.setTitle('js.result.title');
     const heading = byId('result-heading');
     if (opts.focus !== false && heading) heading.focus();

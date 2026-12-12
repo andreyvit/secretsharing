@@ -197,5 +197,7 @@ func assertRoundTripPayload(t *testing.T, got, want envelope.Payload) {
 func assertAckConsumes(t *testing.T, base string, link envelope.Link, token string) {
 	t.Helper()
 	requireHTTPStatus(t, "ack", ack(t, base, link.ID.String(), token), http.StatusNoContent)
-	requireHTTPStatus(t, "read after ack", readSecretStatus(t, base, link.ID.String(), ""), http.StatusNotFound)
+	resp := read(t, base, link.ID.String(), "")
+	defer resp.Body.Close()
+	requireHTTPStatus(t, "read after ack", resp.StatusCode, http.StatusNotFound)
 }

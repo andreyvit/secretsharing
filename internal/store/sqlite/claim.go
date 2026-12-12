@@ -35,26 +35,6 @@ func (i *Index) Claim(ctx context.Context, id, claimHash string, retry bool, now
 		func(res *store.IndexResult) bool { return !res.Reply }, openExternal)
 }
 
-// ClaimReply reserves a request reply for the requester. It behaves exactly
-// like Claim, except that the row must be a reply whose manage hash matches;
-// ordinary secrets and mismatched hashes are reported as app.ErrNotFound.
-//
-// Parameters:
-//   - ctx: request context.
-//   - id: request identifier.
-//   - manageHash: hex SHA-256 of the requester's manage token.
-//   - claimHash: hex SHA-256 of the claim token.
-//   - retry: whether the caller is re-presenting an existing token.
-//   - now: current time used for expiry checks.
-//   - claimedUntil: lease deadline stored for a fresh claim.
-//   - openExternal: opener for blob payloads (required if the row is external).
-//
-// Returns the claimed row or an error.
-func (i *Index) ClaimReply(ctx context.Context, id, manageHash, claimHash string, retry bool, now, claimedUntil time.Time, openExternal store.ExternalOpener) (*store.IndexResult, error) {
-	return i.claimWhere(ctx, claimRequest{id: id, claimHash: claimHash, retry: retry, now: now, until: claimedUntil},
-		func(res *store.IndexResult) bool { return res.Reply && hashMatches(res.ManageHash, manageHash) }, openExternal)
-}
-
 // claimRequest bundles the inputs of one claim.
 type claimRequest struct {
 	id        string

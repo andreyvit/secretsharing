@@ -17,8 +17,6 @@ const routeID = "0123456789abcdef0123456789abcdef"
 func TestBarePagePrefixesRenderHTML404(t *testing.T) {
 	h := httpx.New(mockService{}, 1024, nil)
 	h.ErrorTmpl = httpx.TemplateRenderer{T: template.Must(template.New("e").Parse("<p>{{ .Status }}</p>"))}
-	h.SecretTmpl, h.ManageTmpl, h.ReplyTmpl = pageTemplate{}, pageTemplate{}, pageTemplate{}
-	h.RequestDetailTmpl = pageTemplate{}
 	for _, p := range []string{"/secret/", "/manage/", "/reply/", "/request/"} {
 		w := httptest.NewRecorder()
 		h.Router().ServeHTTP(w, httptest.NewRequest(http.MethodGet, p, nil))
@@ -32,7 +30,6 @@ func TestBarePagePrefixesRenderHTML404(t *testing.T) {
 // action never aliases the route without it.
 func TestTrailingSlashIsNotARoute(t *testing.T) {
 	h := httpx.New(mockService{}, 1024, nil)
-	h.Requests = &fakeRequests{}
 	for _, p := range []string{
 		"/api/secret/" + routeID + "/", "/api/secret/" + routeID + "/status/", "/api/secret/" + routeID + "/revoke/",
 		"/api/request/" + routeID + "/", "/api/request/" + routeID + "/reply/", "/api/request/" + routeID + "/status/",

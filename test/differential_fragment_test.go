@@ -29,26 +29,6 @@ func fragmentCase(name, s string) diffCase {
 	}
 }
 
-// replyFragmentCase parses s with ParseReplyFragment and cryptoV3.js
-// parseReplyFragment.
-//
-// Parameters:
-//   - name: case name.
-//   - s: the raw fragment, without '#'.
-//
-// Returns the case.
-func replyFragmentCase(name, s string) diffCase {
-	return diffCase{
-		name: name,
-		goV: func(*testing.T) verdict {
-			f, err := envelope.ParseReplyFragment(s)
-			return goVerdict(fmt.Sprintf("%x %s", f.PublicKey, f.Fill), err)
-		},
-		js:      diffReq{Op: "replyFragment", Fragment: s},
-		jsValue: func(_ *testing.T, r diffReply) string { return fmt.Sprintf("%x %s", r.Key, r.Fill) },
-	}
-}
-
 // fragmentCases are secret-link fragment boundaries (docs/protocol.md §7).
 //
 // Returns the cases.
@@ -79,53 +59,11 @@ func fragmentCases() []diffCase {
 	}
 }
 
-// replyFragmentCases are reply-link fragment boundaries (docs/protocol.md
-// §7.4).
-//
-// Parameters:
-//   - t: the test.
-//
-// Returns the cases.
-func replyFragmentCases(t *testing.T) []diffCase {
-	pubR := newV3Keys(t).req.PublicKey().Bytes()
-	pub := base64.RawURLEncoding.EncodeToString(pubR)
-	fill := strings.Repeat("A", 43)
-	dot := func(prefix string, n int) string {
-		return prefix + strings.Repeat("A", 300) + "." + strings.Repeat("A", n-len(prefix)-301)
-	}
-	cases := []diffCase{
-		replyFragmentCase("reply valid", "v3:"+pub+"."+fill),
-		replyFragmentCase("reply two dots", "v3:"+pub+"."+fill+"."+fill),
-		replyFragmentCase("reply dot percent-encoded", "v3:"+pub+"%2E"+fill),
-		replyFragmentCase("reply percent-encoded key", "v3:%42"+pub[1:]+"."+fill),
-		replyFragmentCase("reply second #", "v3:"+pub+"."+fill+"#"),
-		replyFragmentCase("reply 512 chars, unsupported version", dot("v4:", 512)),
-		replyFragmentCase("reply 513 chars, unsupported version", dot("v4:", 513)),
-		replyFragmentCase("reply version 03", "v03:"+pub+"."+fill),
-		replyFragmentCase("reply version 1", "v1:"+pub+"."+fill),
-		replyFragmentCase("reply version 256", "v256:"+pub+"."+fill),
-		replyFragmentCase("reply fill 42 chars", "v3:"+pub+"."+fill[:42]),
-		replyFragmentCase("reply fill 44 chars", "v3:"+pub+"."+fill+"A"),
-		replyFragmentCase("reply fill non-canonical last char", "v3:"+pub+"."+fill[:42]+"B"),
-		replyFragmentCase("reply key compressed", "v3:"+base64.RawURLEncoding.EncodeToString(withByte(pubR, 0, 2)[:33])+"."+fill),
-		replyFragmentCase("reply key hybrid prefix 0x06", "v3:"+base64.RawURLEncoding.EncodeToString(withByte(pubR, 0, 6))+"."+fill),
-		replyFragmentCase("reply key non-canonical last char", "v3:"+pub[:86]+"B."+fill),
-	}
-	// ParseReplyFragment checks the version before the payload grammar;
-	// parseReplyFragment matches the whole grammar first. Both reject.
-	for _, s := range []string{"v4:" + pub, "v4:%%"} {
-		c := replyFragmentCase("reply version 4 bad payload "+s[:5]+" (Go: unsupported, JS: invalid)", s)
-		c.anyReject = true
-		cases = append(cases, c)
-	}
-	return cases
-}
-
 // TestDifferentialFragments feeds the same fragments to the Go and JS
 // fragment parsers and fails when they disagree.
 //
 // Parameters:
 //   - t: the test.
 func TestDifferentialFragments(t *testing.T) {
-	runDiff(t, append(fragmentCases(), replyFragmentCases(t)...))
+	runDiff(t, fragmentCases())
 }

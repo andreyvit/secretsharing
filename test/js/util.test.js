@@ -96,8 +96,8 @@ test('flashCopied relabels and announces, then restores both', (t) => {
   assert.equal(status.textContent, 'Link copied to clipboard.');
   assert.equal(btn.disabled, false);
   t.mock.timers.tick(1000);
-  u.flashCopied(btn, status, 'js.result.manageCopied');
-  assert.equal(status.textContent, 'Manage link copied to clipboard.');
+  u.flashCopied(btn, status, 'js.consume.messageCopied');
+  assert.equal(status.textContent, 'Message copied to clipboard.');
   t.mock.timers.tick(2199);
   assert.equal(label.textContent, 'Copied');
   t.mock.timers.tick(1);

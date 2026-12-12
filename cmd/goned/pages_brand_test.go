@@ -41,8 +41,8 @@ func TestPages_BrandedContract(t *testing.T) {
 			checkPageContract(t, h, p, assets)
 			_, body := get(h, p.path)
 			refs := brandRef.FindAllStringSubmatch(body, -1)
-			if len(refs) != 2 {
-				t.Fatalf("want the logo and accent stylesheet, got %v", refs)
+			if len(refs) != 1 || strings.Contains(body, testBrandName) {
+				t.Fatalf("want only the accent stylesheet, got %v", refs)
 			}
 			for _, m := range refs {
 				if !strings.Contains(m[1], "?v=") {
@@ -55,74 +55,4 @@ func TestPages_BrandedContract(t *testing.T) {
 		})
 	}
 	checkReferencedAssets(t, h, assets)
-}
-
-// TestPages_BrandedHeaderFooter checks what a branded page shows.
-func TestPages_BrandedHeaderFooter(t *testing.T) {
-	_, body := get(pageRouterWith(t, brandAll(t)), "/")
-	want := []string{
-		`<a class="brand brand-operator" href="/" aria-label="Acme Secrets, home"`,
-		`<img class="brand-logo" src="/brand/logo?v=`,
-		`<span class="brand-name">Acme Secrets</span>`,
-		`<link rel="stylesheet" href="/brand/accent.css?v=`,
-		`<a href="mailto:it@example.com" data-i18n="common.footerContact">Contact</a>`,
-		`<a href="https://example.com/imprint" rel="noopener noreferrer" data-i18n="common.footerImprint">Imprint</a>`,
-		`<a href="https://example.com/privacy" rel="noopener noreferrer" data-i18n="common.footerPrivacy">Privacy</a>`,
-		`>Powered by Gone v0.0.0-test</a>`,
-	}
-	for _, w := range want {
-		if !strings.Contains(body, w) {
-			t.Errorf("missing %s", w)
-		}
-	}
-	if strings.Contains(body, `class="brand-g"`) {
-		t.Error("the Gone wordmark is still in a branded header")
-	}
-}
-
-// TestPages_BrandVariants covers a logo without a name, an accent alone
-// (which keeps the Gone wordmark but says "Powered by Gone"), and footer
-// links without branding, which keep the Gone wordmark and footer.
-func TestPages_BrandVariants(t *testing.T) {
-	all := brandAll(t)
-	logoOnly := func(c *config.Config) { all(c); c.BrandName, c.AccentLight, c.AccentDark = "", "", "" }
-	_, body := get(pageRouterWith(t, logoOnly), "/")
-	for _, w := range []string{`aria-label="Home"`, `<img class="brand-logo"`, `Powered by Gone`} {
-		if !strings.Contains(body, w) {
-			t.Errorf("logo only: missing %s", w)
-		}
-	}
-	if strings.Contains(body, `brand-name`) || strings.Contains(body, `/brand/accent.css`) {
-		t.Error("logo only: unexpected name or accent")
-	}
-
-	accentOnly := func(c *config.Config) { c.AccentLight, c.AccentDark = "#1d4ed8", "#93c5fd" }
-	_, body = get(pageRouterWith(t, accentOnly), "/")
-	for _, w := range []string{`<span class="brand-g"></span>Secret Sharing</a>`, `/brand/accent.css?v=`, `>Powered by Gone v0.0.0-test</a>`} {
-		if !strings.Contains(body, w) {
-			t.Errorf("accent only: missing %s", w)
-		}
-	}
-	if strings.Contains(body, `brand-operator`) {
-		t.Error("accent only: the Gone wordmark was replaced")
-	}
-
-	linksOnly := func(c *config.Config) { c.ImprintURL = "https://example.com/imprint" }
-	_, body = get(pageRouterWith(t, linksOnly), "/")
-	if !strings.Contains(body, `class="brand-g"`) || !strings.Contains(body, `>Secret Sharing v0.0.0-test</a>`) || strings.Contains(body, ">Powered by") {
-		t.Error("footer links alone must keep the Gone header and footer")
-	}
-	if !strings.Contains(body, `data-i18n="common.footerImprint"`) {
-		t.Error("links only: missing the imprint link")
-	}
-}
-
-// TestPages_DefaultUnbranded checks an instance without branding renders
-// no branding at all. ("Powered by" itself is always in the page's embedded
-// catalog, so the checks look for the rendered link text.)
-func TestPages_DefaultUnbranded(t *testing.T) {
-	_, body := get(pageRouter(t), "/")
-	if !strings.Contains(body, `<span class="brand-g"></span>Secret Sharing</a>`) || strings.Contains(body, "/brand/") || strings.Contains(body, ">Powered by") {
-		t.Error("default page shows branding")
-	}
 }

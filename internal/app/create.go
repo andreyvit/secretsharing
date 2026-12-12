@@ -8,9 +8,8 @@ import (
 	"github.com/andreyvit/secretsharing/internal/domain"
 )
 
-// CreateSecret validates inputs, assigns a new ID and manage token, determines
-// expiry, and persists the secret. Only the SHA-256 of the manage token is
-// stored.
+// CreateSecret validates inputs, assigns a new ID, determines
+// expiry, and persists the secret.
 //
 // Parameters:
 //   - ctx: request context for cancellation and deadlines.
@@ -20,7 +19,7 @@ import (
 //   - nonce: base64url nonce used for encryption.
 //   - ttl: time-to-live for the secret.
 //
-// Returns the new secret's ID, expiry, and manage token, or
+// Returns the new secret's ID and expiry, or
 // domain.ErrTTLInvalid, ErrSizeExceeded, domain.ErrInvalidVersion,
 // domain.ErrInvalidNonce, or a storage error.
 func (s *Service) CreateSecret(ctx context.Context, ct io.Reader, size int64, version uint8, nonce string, ttl time.Duration) (Created, error) {
@@ -31,17 +30,13 @@ func (s *Service) CreateSecret(ctx context.Context, ct io.Reader, size int64, ve
 	if err != nil { // extremely unlikely, but propagate
 		return Created{}, err
 	}
-	tok, err := domain.NewManageToken()
-	if err != nil {
-		return Created{}, err
-	}
 	expiresAt := s.Clock.Now().Add(ttl)
 	meta := Meta{Version: version, NonceB64u: nonce}
-	if err = s.Store.Save(ctx, id.String(), meta, tok.Hash(), ct, size, expiresAt); err != nil {
+	if err = s.Store.Save(ctx, id.String(), meta, "", ct, size, expiresAt); err != nil {
 		return Created{}, err
 	}
 	s.inc("secrets_created_total")
-	return Created{ID: id, ExpiresAt: expiresAt, ManageToken: tok}, nil
+	return Created{ID: id, ExpiresAt: expiresAt}, nil
 }
 
 // validateCreateSecretRequest checks create-secret inputs in security order.

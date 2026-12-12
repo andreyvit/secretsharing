@@ -6,7 +6,6 @@ import (
 	"os"
 	"time"
 
-	"github.com/andreyvit/secretsharing/internal/app"
 	"github.com/andreyvit/secretsharing/internal/store"
 	_ "modernc.org/sqlite"
 )
@@ -76,36 +75,6 @@ func (stubIndex) DeleteExpired(context.Context, time.Time) ([]store.ExpiredRecor
 //   - []string: always nil.
 //   - error: always nil.
 func (stubIndex) ListExternalIDs(context.Context) ([]string, error) { return nil, nil }
-
-// Status reports that the requested secret does not exist.
-//
-// Parameters:
-//   - context.Context: the request context.
-//   - string: the secret ID.
-//   - string: the management token.
-//   - time.Time: the current time.
-//
-// Returns:
-//   - app.SecretStatus: the zero status.
-//   - error: app.ErrNotFound.
-func (stubIndex) Status(context.Context, string, string, time.Time) (app.SecretStatus, error) {
-	return app.SecretStatus{}, app.ErrNotFound
-}
-
-// Revoke reports that the requested secret does not exist.
-//
-// Parameters:
-//   - context.Context: the request context.
-//   - string: the secret ID.
-//   - string: the management token.
-//   - time.Time: the current time.
-//
-// Returns:
-//   - bool: always false.
-//   - error: app.ErrNotFound.
-func (stubIndex) Revoke(context.Context, string, string, time.Time) (bool, error) {
-	return false, app.ErrNotFound
-}
 
 // stubBlobStorage implements store.BlobStorage.
 type stubBlobStorage struct{}

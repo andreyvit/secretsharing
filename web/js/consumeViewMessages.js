@@ -2,10 +2,9 @@
 
 // Message rendering and view switching for consumed secrets.
 (function consumeViewMessagesModule() {
-  if (window.goneConsumeViewMessages || !window.goneConsumeViewBase || !window.goneConsumeViewMask) return;
+  if (window.goneConsumeViewMessages || !window.goneConsumeViewBase) return;
   const ctx = window.goneConsumeViewBase;
   const dom = ctx.dom;
-  const mask = window.goneConsumeViewMask;
   const VIEWS = ['open', 'revealed', 'gone'];
   const TITLES = { revealed: 'js.consume.titleRevealed', gone: 'js.consume.titleGone' };
 
@@ -20,7 +19,6 @@
   // selectOutput is the copy fallback: the recipient copies by hand, so the
   // message has to be shown first.
   function selectOutput() {
-    mask.show();
     const range = document.createRange();
     range.selectNodeContents(dom.output);
     const sel = window.getSelection();
@@ -28,20 +26,20 @@
     sel.addRange(range);
   }
 
-  function wireCopy(text) {
+  function wireCopy() {
     const btn = dom.copy;
     if (!btn) return;
     btn.addEventListener('click', async function () {
-      const ok = await ctx.util.copyText(text, selectOutput, dom.copyStatus);
+      const ok = await ctx.util.copyText(dom.output.textContent, selectOutput, dom.copyStatus);
       if (ok) ctx.util.flashCopied(btn, dom.copyStatus, 'js.consume.messageCopied');
     });
   }
 
   function showMessage(text) {
     if (!text || !dom.output) return;
-    mask.apply(text);
+    dom.output.textContent = text;
     if (dom.messagePanel) dom.messagePanel.hidden = false;
-    wireCopy(text);
+    wireCopy();
   }
 
   window.goneConsumeViewMessages = Object.freeze({ onOpen: onOpen, switchTo: switchTo, showMessage: showMessage });

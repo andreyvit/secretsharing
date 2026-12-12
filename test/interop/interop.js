@@ -10,14 +10,8 @@
 //
 //     -> {"version","key","nonce","body"}     key is the base64url link key
 //     -> {"message","files":[{"name","type","data"}]}
-//   {"op":"sealReply","key","message","files"}   key is the base64url pubR
-//     -> {"nonce","body"}                         protocol v3 (reply page)
-//   {"op":"requestKey"} -> {"key","private"}      private is a JWK (JSON)
-//   {"op":"openReply","key","private","nonce","body"}
-//     -> {"message","files":[...]}                protocol v3 (request page)
 //   {"op":"decode","body"} -> {"message","files"} GONE2 decoder on plaintext
 //   {"op":"fragment","fragment"} -> {"version","key"}   secret-link fragment
-//   {"op":"replyFragment","fragment"} -> {"key","fill"} reply-link fragment
 //
 // On failure the script exits 1 and the last stderr line is the error code
 // (or message); test/differential_*_test.go compare it with the Go verdict.
@@ -32,8 +26,8 @@ const bytes = (s) => new Uint8Array(Buffer.from(s || '', 'base64'));
 function modules() {
   console.log = (...args) => process.stderr.write(args.join(' ') + '\n');
   reset();
-  load('crypto', 'cryptoV3', 'fileMeta', 'envelope');
-  return { gc: window.goneCrypto, v3: window.goneCryptoV3, env: window.goneEnvelope };
+  load('crypto', 'fileMeta', 'envelope');
+  return { gc: window.goneCrypto, env: window.goneEnvelope };
 }
 
 async function seal(m, req) {
@@ -62,31 +56,6 @@ function decoded(m, pt) {
   return { message: p.message, files: p.files.map((f) => ({ name: f.name, type: f.type, data: b64(f.bytes) })) };
 }
 
-// sealReply encrypts req to a requester's public key as the reply page does.
-async function sealReply(m, req) {
-  const files = (req.files || []).map((f) => ({ name: f.name, type: f.type, bytes: bytes(f.data) }));
-  const plaintext = m.env.encode(req.message || '', files);
-  const out = await m.v3.encryptV3(plaintext, m.gc.b64urlDecode(req.key));
-  return { nonce: b64(out.nonce), body: b64(out.ciphertext) };
-}
-
-// requestKey makes a requester key pair. The browser keeps its private key
-// non-extractable in IndexedDB; this one-shot bridge has no such store, so
-// the test key is exported as a JWK and re-imported by openReply.
-async function requestKey(m) {
-  const curve = { name: 'ECDH', namedCurve: 'P-256' };
-  const kp = await crypto.subtle.generateKey(curve, true, ['deriveBits']);
-  const pub = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
-  return { key: m.gc.b64urlEncode(pub), private: JSON.stringify(await crypto.subtle.exportKey('jwk', kp.privateKey)) };
-}
-
-// openReply decrypts and decodes a v3 reply as the request page does.
-async function openReply(m, req) {
-  const curve = { name: 'ECDH', namedCurve: 'P-256' };
-  const priv = await crypto.subtle.importKey('jwk', JSON.parse(req.private), curve, false, ['deriveBits']);
-  return decoded(m, await m.v3.decryptV3(bytes(req.body), bytes(req.nonce), priv, m.gc.b64urlDecode(req.key)));
-}
-
 // decode runs the browser's GONE2 decoder on raw plaintext. A header that
 // is not JSON is reported as the code "json".
 function decode(m, req) {
@@ -103,15 +72,9 @@ function fragment(m, req) {
   return { version: f.version, key: b64(f.key) };
 }
 
-// replyFragment parses a reply-link fragment as the reply page does.
-function replyFragment(m, req) {
-  const f = m.v3.parseReplyFragment(req.fragment);
-  return { key: b64(f.publicKey), fill: f.fill };
-}
-
 const OPS = {
-  seal: seal, open: open, sealReply: sealReply, requestKey: requestKey, openReply: openReply,
-  decode: decode, fragment: fragment, replyFragment: replyFragment
+  seal: seal, open: open,
+  decode: decode, fragment: fragment
 };
 
 // main dispatches one request read from stdin.

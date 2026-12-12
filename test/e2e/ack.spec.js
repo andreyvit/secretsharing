@@ -56,6 +56,7 @@ test('an acknowledge that keeps failing warns that deletion was not confirmed', 
   const { recipient, attempts } = await openSecret(page, newPerson, 'ack warn', [500, 502, 503]);
   expect(await reveal(recipient)).toBe('ack warn');
   await expect(recipient.locator('#ack-warning')).toBeVisible();
+  await expect(recipient.locator('#deleted')).toBeHidden();
   await expect(recipient.locator('#ack-warning')).toContainText('Couldn’t confirm deletion');
   expect(attempts).toHaveLength(3);
 });

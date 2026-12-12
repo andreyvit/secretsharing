@@ -38,9 +38,6 @@ const shutdownTimeout = 10 * time.Second
 func buildService(idx store.Index, blobs store.BlobStorage, cfg *config.Config, clock app.Clock) *app.Service {
 	st := store.New(idx, blobs, clock, cfg.InlineMaxBytes)
 	svc := &app.Service{Store: st, Clock: clock, MaxBytes: cfg.MaxBytes, ClaimLease: cfg.ClaimLease}
-	if _, ok := idx.(store.RequestIndex); ok {
-		svc.Requests = st
-	}
 	return svc
 }
 
@@ -59,13 +56,7 @@ func buildService(idx store.Index, blobs store.BlobStorage, cfg *config.Config, 
 func buildHandler(cfg *config.Config, svc *app.Service, db *sql.DB, blobDir string, tmpls *templates, assets fs.FS) *httpx.Handler {
 	h := httpx.New(svc, cfg.MaxBytes, readinessCheck(db, blobDir))
 	h.IndexTmpl = tmpls.index
-	h.AboutTmpl = tmpls.about
 	h.SecretTmpl = tmpls.secret
-	h.ManageTmpl = tmpls.manage
-	h.RequestTmpl = tmpls.request
-	h.RequestDetailTmpl = tmpls.requestDetail
-	h.ReplyTmpl = tmpls.reply
-	h.Requests = svc
 	if tmpls.errorPage != nil {
 		h.ErrorTmpl = tmpls.errorPage
 	}

@@ -91,8 +91,6 @@ test('successful submission encrypts, uploads and shows the share link', async (
   sent.respond(201, { id: ID, expires_at: '2030-01-01T00:00:00Z', manage_token: 'M'.repeat(43) });
 
   await waitFor(() => !b.$('result').hidden);
-  assert.equal(b.$('manage-disclosure').hidden, false);
-  assert.equal(b.$('manage-link').value, `https://gone.test/manage/${ID}#${'M'.repeat(43)}`);
   assert.equal(b.$('compose').hidden, true);
   assert.equal(b.env.document.activeElement, b.$('result-heading'));
   assert.equal(textarea.value, '');
@@ -183,7 +181,6 @@ test('secure wipe failure is ignored', async (t) => {
   submit(b);
   await waitFor(() => !b.$('result').hidden);
   assert.equal(wipes, 1);
-  assert.equal(b.$('manage-disclosure').hidden, true, 'no manage_token hides the manage section');
 });
 
 test('a malformed id from the server shows an error and keeps the sender\u2019s text', async (t) => {

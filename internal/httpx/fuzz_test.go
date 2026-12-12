@@ -8,7 +8,6 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -90,49 +89,6 @@ func FuzzParseSecretHeaders(f *testing.F) {
 	})
 }
 
-// FuzzParseFillHeaders checks parseFillHeaders never panics and that accepted
-// replies satisfy the reply protocol and the size limit.
-func FuzzParseFillHeaders(f *testing.F) {
-	versions, nonces := headerVectors(f)
-	for _, v := range versions {
-		for _, n := range nonces {
-			f.Add("100", v, n, uint8(0))
-		}
-	}
-	for _, cl := range []string{"", "0", "-1", "1048576", "1048577", "9223372036854775808", " 5", "5 ", "+5", "0x10"} {
-		f.Add(cl, "3", "AAAAAAAAAAAAAAAA", uint8(0))
-	}
-	f.Add("10", "3", "AAAAAAAAAAAAAAAA", uint8(1))
-	f.Fuzz(func(t *testing.T, cl, version, nonce string, dup uint8) {
-		vals := map[string][]string{"Content-Length": {cl}, "X-Gone-Version": {version}, "X-Gone-Nonce": {nonce}}
-		repeated := dup%3 != 0
-		if repeated {
-			name := []string{"X-Gone-Version", "X-Gone-Nonce"}[int(dup%3)-1]
-			vals[name] = append(vals[name], vals[name][0])
-		}
-		if cl == "" {
-			delete(vals, "Content-Length")
-		}
-		h := &Handler{MaxBody: 1 << 20}
-		gotCL, v, n, err := h.parseFillHeaders(reqWithHeaders(vals))
-		if err != nil {
-			return
-		}
-		if repeated {
-			t.Fatalf("accepted a repeated header: %v", vals)
-		}
-		if pc, perr := strconv.ParseInt(cl, 10, 64); perr != nil || pc != gotCL || gotCL <= 0 || gotCL > h.MaxBody {
-			t.Fatalf("accepted content-length %q -> %d", cl, gotCL)
-		}
-		if pv, perr := domain.ParseReplyVersion(version); perr != nil || pv != v {
-			t.Fatalf("accepted version %q does not round-trip", version)
-		}
-		if n != nonce || domain.ValidateReplyProtocol(v, n) != nil {
-			t.Fatalf("accepted nonce %q fails validation", nonce)
-		}
-	})
-}
-
 // idRecorder is a ServicePort that records the IDs the router hands it.
 type idRecorder struct{ ids []string }
 
@@ -146,16 +102,6 @@ func (s *idRecorder) Claim(_ context.Context, id, _ string) (app.ClaimResult, er
 }
 
 func (s *idRecorder) Ack(_ context.Context, id, _ string) error {
-	s.ids = append(s.ids, id)
-	return app.ErrNotFound
-}
-
-func (s *idRecorder) Status(_ context.Context, id, _ string) (app.SecretStatus, error) {
-	s.ids = append(s.ids, id)
-	return app.SecretStatus{}, app.ErrNotFound
-}
-
-func (s *idRecorder) Revoke(_ context.Context, id, _ string) error {
 	s.ids = append(s.ids, id)
 	return app.ErrNotFound
 }

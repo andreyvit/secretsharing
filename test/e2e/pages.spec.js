@@ -10,12 +10,7 @@ const KEY = 'A'.repeat(43);
 
 const PAGES = [
   { path: '/', ready: '#create-secret' },
-  { path: '/about', ready: 'main h1' },
-  { path: '/request', ready: '#create-request' },
   { path: `/secret/${ID}#v1:${KEY}`, ready: '#open-secret' },
-  { path: `/manage/${ID}#${KEY}`, ready: '#view-gone' },
-  { path: `/request/${ID}`, ready: '#view-missing' },
-  { path: `/reply/${ID}#v3:${KEY}.${KEY}`, ready: '#view-gone, #view-check' },
 ];
 
 for (const p of PAGES) {

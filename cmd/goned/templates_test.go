@@ -44,7 +44,7 @@ func TestLoadTemplatesFrom_Success(t *testing.T) {
 		t.Fatalf("loadTemplatesFrom: %v", err)
 	}
 	for name, lt := range map[string]httpx.LocalizedTemplate{
-		"index": tmpls.index, "about": tmpls.about, "secret": tmpls.secret, "manage": tmpls.manage, "error": tmpls.errorPage,
+		"index": tmpls.index, "secret": tmpls.secret, "error": tmpls.errorPage,
 	} {
 		if len(lt) != len(b.Locales()) {
 			t.Fatalf("template %s has %d clones, want %d", name, len(lt), len(b.Locales()))
@@ -68,7 +68,7 @@ func TestLoadTemplatesFrom_PageErrors(t *testing.T) {
 		want   string
 	}{
 		{"missing page", func(f fstest.MapFS) { delete(f, "secret.tmpl.html") }, "parse secret.tmpl.html"},
-		{"bad page syntax", func(f fstest.MapFS) { f["about.tmpl.html"].Data = []byte("{{") }, "parse about.tmpl.html"},
+		{"bad page syntax", func(f fstest.MapFS) { f["secret.tmpl.html"].Data = []byte("{{") }, "parse secret.tmpl.html"},
 		{"bad partials syntax", func(f fstest.MapFS) { f["partials.tmpl.html"].Data = []byte("{{end}}") }, "parse index.tmpl.html"},
 	}
 	for _, tt := range tests {

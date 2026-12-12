@@ -26,12 +26,6 @@ func (f failingService) CreateSecret(_ context.Context, _ io.Reader, _ int64, _ 
 	return app.Created{ID: domain.SecretID("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), ExpiresAt: time.Now().Add(time.Hour)}, nil
 }
 
-func (failingService) Status(context.Context, string, string) (app.SecretStatus, error) {
-	return app.SecretStatus{}, app.ErrNotFound
-}
-
-func (failingService) Revoke(context.Context, string, string) error { return app.ErrNotFound }
-
 func (f failingService) Claim(_ context.Context, _ string, _ string) (app.ClaimResult, error) {
 	return app.ClaimResult{}, errors.New("unused")
 }

@@ -24,7 +24,7 @@ const GONE_GLOBALS = ['goneUtil', 'goneCrypto', 'goneCryptoEncoding', 'goneCrypt
   'goneFileMeta', 'goneEnvelope', 'goneConsumeApi',
   'goneConsumeApiErrors', 'goneConsumeApiEndpoint', 'goneConsumeApiRead', 'goneConsumeApiFetch',
   'goneConsumeApiCrypto', 'goneConsumeApiAck', 'goneConsumeView', 'goneConsumeViewBase',
-  'goneConsumeViewStatus', 'goneConsumeViewMask', 'goneConsumeViewMessages', 'goneConsumeViewFiles',
+  'goneConsumeViewStatus', 'goneConsumeViewMessages', 'goneConsumeViewFiles',
   'goneConsumeViewFinal', 'goneFileSelection', 'goneSizeMeter', 'goneUpload', 'goneResultPanel', 'goneIcons',
   'goneTheme', 'goneManageApi', 'goneManageView',
   'goneSubmitDom', 'goneSubmitState', 'goneSubmitUi', 'goneSubmitRun', 'gonePreview', 'goneConsumeOpener',
@@ -66,21 +66,14 @@ const EN_MESSAGES = englishMessages();
 const MODULE_DEPS = {
   langPicker: ['langPickerMenu'],
   crypto: ['cryptoEncoding', 'cryptoCore', 'cryptoCipher'],
-  requestStore: ['requestStoreDb'],
-  requestApi: ['util', 'requestApiFetch'],
-  manageApi: ['util'],
-  requestDetail: ['requestDetailActions', 'requestDetailSource'],
-  request: ['requestDom', 'requestSync', 'requestCreated'],
   consumeApi: ['util', 'consumeApiErrors', 'consumeApiEndpoint', 'consumeApiRead', 'consumeApiFetch', 'consumeApiCrypto', 'consumeApiAck'],
   qr: ['qrCodewords', 'qrGrid', 'qrPatterns', 'qrPenalty'],
-  consumeView: ['consumeViewBase', 'consumeViewStatus', 'consumeViewMask', 'consumeViewMessages', 'consumeViewFiles', 'consumeViewFinal'],
+  consumeView: ['consumeViewBase', 'consumeViewStatus', 'consumeViewMessages', 'consumeViewFiles', 'consumeViewFinal'],
   submit: ['submitDom', 'submitState', 'submitUi', 'submitRun'],
   consume: ['consumeOpener'],
   envelope: ['envelopeHeader'],
   submitFiles: ['submitDrop'],
   submitUpload: ['submitXhr'],
-  manageView: ['inlineConfirm'],
-  requestDetailView: ['inlineConfirm']
 };
 
 // reset installs a fresh fake browser at url and removes loaded gone modules.

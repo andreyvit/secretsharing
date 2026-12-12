@@ -12,7 +12,6 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"github.com/andreyvit/secretsharing/internal/app"
 	"github.com/andreyvit/secretsharing/internal/store"
 )
 
@@ -205,7 +204,6 @@ func (m *storeMockBlobStore) List() ([]string, error) {
 
 // storeMockIndex is a configurable Index implementation for store tests.
 type storeMockIndex struct {
-	status         app.SecretStatus
 	statusErr      error
 	revokeExternal bool
 	revokeErr      error

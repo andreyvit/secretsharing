@@ -38,7 +38,7 @@ func createSecretSuccessService(t *testing.T) mockService {
 		if size != int64(len(b)) {
 			t.Fatalf("size mismatch")
 		}
-		return app.Created{ID: domain.SecretID("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), ExpiresAt: time.Unix(1000, 0).UTC(), ManageToken: mustManage(t)}, nil
+		return app.Created{ID: domain.SecretID("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), ExpiresAt: time.Unix(1000, 0).UTC()}, nil
 	}}
 }
 
@@ -86,8 +86,8 @@ func decodeCreateSecretResponse(t *testing.T, w *httptest.ResponseRecorder) crea
 	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
-	if _, err := domain.ParseManageToken(got.ManageToken); err != nil {
-		t.Fatalf("manage_token %q invalid: %v", got.ManageToken, err)
+	if got.ManageToken != "" {
+		t.Fatal("unexpected manage token")
 	}
 	return got
 }

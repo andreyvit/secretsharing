@@ -1,10 +1,6 @@
 // Package httpx contains the HTTP delivery layer (net/http handlers) for the Gone service.
 // It maps HTTP requests to the application service while enforcing validation, size
 // limits, security headers, streaming semantics, and error translation.
-// Handlers are split across files by route: secrets (create.go, consume.go,
-// manage.go), secret requests (request*.go), pages (index.go, secret.go,
-// about.go, render.go), health probes (health.go), branding,
-// middleware and rate limiting (errors.go, middleware.go, ratelimit.go).
 package httpx
 
 import (
@@ -26,31 +22,23 @@ type ServicePort interface {
 	CreateSecret(ctx context.Context, ct io.Reader, size int64, version uint8, nonce string, ttl time.Duration) (app.Created, error)
 	Claim(ctx context.Context, idStr, token string) (app.ClaimResult, error)
 	Ack(ctx context.Context, idStr, token string) error
-	Status(ctx context.Context, idStr, token string) (app.SecretStatus, error)
-	Revoke(ctx context.Context, idStr, token string) error
 }
 
 // Handler wires HTTP endpoints to the application service.
 // It is safe for concurrent use. Zero-value is not valid; construct via New.
 type Handler struct {
-	Service           ServicePort
-	MaxBody           int64                       // mirror service.MaxBytes (defense-in-depth)
-	Readiness         func(context.Context) error // optional readiness probe
-	IndexTmpl         IndexRenderer               // optional renderer for index page
-	AboutTmpl         AboutRenderer               // optional renderer for about page
-	SecretTmpl        SecretRenderer              // optional renderer for secret consumption page
-	ManageTmpl        SecretRenderer              // optional renderer for the sender manage page
-	RequestTmpl       IndexRenderer               // optional renderer for the new-request page (/request)
-	RequestDetailTmpl SecretRenderer              // optional renderer for one request (/request/{id})
-	ReplyTmpl         IndexRenderer               // optional renderer for the reply page (/reply/{id})
-	Requests          RequestPort                 // optional secret-request service; nil serves 404
-	ErrorTmpl         IndexRenderer               // optional renderer for generic error pages (404, 500, etc.)
-	Assets            http.FileSystem             // static assets filesystem (optional)
-	I18n              *i18n.Bundle                // optional catalogs; nil renders every page in English
-	Brand             *brand.Brand                // optional operator branding; nil means none
+	Service    ServicePort
+	MaxBody    int64                       // mirror service.MaxBytes (defense-in-depth)
+	Readiness  func(context.Context) error // optional readiness probe
+	IndexTmpl  IndexRenderer               // optional renderer for index page
+	SecretTmpl SecretRenderer              // optional renderer for secret consumption page
+	ErrorTmpl  IndexRenderer               // optional renderer for generic error pages (404, 500, etc.)
+	Assets     http.FileSystem             // static assets filesystem (optional)
+	I18n       *i18n.Bundle                // optional catalogs; nil renders every page in English
+	Brand      *brand.Brand                // optional operator branding; nil means none
 
 	CreateLimiter  RateLimiter    // optional limiter for POST /api/secret (nil disables)
-	ReadLimiter    RateLimiter    // optional limiter for /api/secret/{id}[/status|/revoke] (nil disables)
+	ReadLimiter    RateLimiter    // optional limiter for /api/secret/{id} (nil disables)
 	TrustedProxies []netip.Prefix // peers whose X-Forwarded-For is honored
 	Metrics        Metrics        // optional counter sink for rate-limit rejections
 }
@@ -70,16 +58,9 @@ func (h *Handler) Router() http.Handler {
 	var xffWarn sync.Once
 	mux := http.NewServeMux()
 	mux.HandleFunc("/", h.handleIndex)
-	mux.HandleFunc("/about", h.handleAbout)
 	mux.HandleFunc("/secret/", h.handleSecret) // expect /secret/{id}
-	mux.HandleFunc("/manage/", h.handleManage) // expect /manage/{id}
-	mux.HandleFunc("/request", h.handleRequestPage)
-	mux.HandleFunc("/request/", h.handleRequestPage) // expect /request/{id}
-	mux.HandleFunc("/reply/", h.handleReplyPage)     // expect /reply/{id}
 	mux.HandleFunc("/api/secret", h.limit(h.CreateLimiter, scopeCreate, &xffWarn, h.handleCreateSecret))
-	mux.HandleFunc("/api/secret/", h.limit(h.ReadLimiter, scopeRead, &xffWarn, h.handleConsumeSecret)) // /api/secret/{id}[/status|/revoke]
-	mux.HandleFunc("/api/request", h.limit(h.CreateLimiter, scopeCreate, &xffWarn, h.handleCreateRequest))
-	mux.HandleFunc("/api/request/", h.limitBy(h.requestLimit, &xffWarn, h.handleRequestRoute)) // /api/request/{id}[/reply|/status|/revoke]
+	mux.HandleFunc("/api/secret/", h.limit(h.ReadLimiter, scopeRead, &xffWarn, h.handleConsumeSecret)) // /api/secret/{id}
 	mux.HandleFunc(brand.LogoPath, h.brandAsset(brandLogo))
 	mux.HandleFunc(brand.AccentPath, h.brandAsset(brandAccent))
 	mux.HandleFunc("/healthz", h.handleHealth)
@@ -137,7 +118,7 @@ func (h *Handler) secureHeaders(next http.Handler) http.Handler {
 		// Avoid inline scripts/styles to keep a strong CSP.
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		// Keep every page out of search results: a secret, manage or reply
+		// Keep every page out of search results: a secret
 		// link that leaks somewhere public must never be listed.
 		w.Header().Set("X-Robots-Tag", "noindex")
 		// Cache defaults per route: index handler will override to no-store; static handler sets long-lived.

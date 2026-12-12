@@ -24,17 +24,13 @@ func TestClaimHeader_DuplicateRejected(t *testing.T) {
 		},
 		ackFn: func(context.Context, string, string) error { called = true; return nil },
 	}
-	reqs := &fakeRequests{}
 	routes := []struct{ method, path string }{
 		{http.MethodGet, "/api/secret/" + id},
 		{http.MethodDelete, "/api/secret/" + id},
-		{http.MethodGet, "/api/request/" + id + "/reply"},
-		{http.MethodDelete, "/api/request/" + id + "/reply"},
 	}
 	for _, rt := range routes {
 		t.Run(rt.method+" "+rt.path, func(t *testing.T) {
 			h := httpx.New(svc, 1024, nil)
-			h.Requests = reqs
 			req := httptest.NewRequest(rt.method, rt.path, nil)
 			req.Header.Add(httpx.HeaderClaim, "a")
 			req.Header.Add(httpx.HeaderClaim, "b")

@@ -28,9 +28,7 @@ type mockStore struct {
 	claimSize int64
 	claimErr  error
 
-	ackErr error
-
-	status    SecretStatus
+	ackErr    error
 	statusErr error
 	revokeErr error
 
@@ -89,21 +87,6 @@ func (m *mockStore) Claim(ctx context.Context, id, claimHash string, retry bool,
 		Size:         m.claimSize,
 		ClaimedUntil: claimedUntil,
 	}, nil
-}
-
-// Status records status inputs and returns the configured status.
-func (m *mockStore) Status(_ context.Context, id, manageHash string) (SecretStatus, error) {
-	m.statusID = id
-	m.statusHash = manageHash
-	return m.status, m.statusErr
-}
-
-// Revoke records revoke inputs and returns the configured error.
-func (m *mockStore) Revoke(_ context.Context, id, manageHash string) error {
-	m.revokeCalled = true
-	m.revokeID = id
-	m.revokeHash = manageHash
-	return m.revokeErr
 }
 
 // Ack records acknowledge inputs and returns the configured error.

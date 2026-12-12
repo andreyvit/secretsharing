@@ -37,33 +37,6 @@ func TestReadRateLimited(t *testing.T) {
 	}
 }
 
-func TestManageRoutesReadRateLimited(t *testing.T) {
-	svc := &recordingService{}
-	lim := &stubLimiter{n: 0}
-	m := &countingMetrics{}
-	h := &Handler{Service: svc, ReadLimiter: lim, Metrics: m}
-	router := h.Router()
-	id := strings.Repeat("a", 32)
-	for _, rt := range []struct{ method, path string }{
-		{http.MethodGet, "/api/secret/" + id + "/status"},
-		{http.MethodPost, "/api/secret/" + id + "/revoke"},
-	} {
-		req := httptest.NewRequest(rt.method, rt.path, nil)
-		req.Header.Set(HeaderManage, "token")
-		w := httptest.NewRecorder()
-		router.ServeHTTP(w, req)
-		if w.Code != http.StatusTooManyRequests {
-			t.Fatalf("%s %s status = %d, want 429", rt.method, rt.path, w.Code)
-		}
-	}
-	if svc.manage != 0 {
-		t.Fatalf("service reached %d times", svc.manage)
-	}
-	if lim.calls != 2 || m.counts[metrics.CounterRateLimitedRead] != 2 {
-		t.Fatalf("limiter calls = %d, metrics = %v", lim.calls, m.counts)
-	}
-}
-
 func TestRateLimitScopesAreIndependent(t *testing.T) {
 	svc := &recordingService{}
 	create := &stubLimiter{n: 0}

@@ -19,20 +19,15 @@ import (
 // templates holds the page templates rendered by the HTTP handlers, each
 // with one clone per locale, and the catalogs they render from.
 type templates struct {
-	index, about, secret, manage, request, requestDetail, reply, errorPage httpx.LocalizedTemplate
-	bundle                                                                 *i18n.Bundle
-	brand                                                                  *brand.Brand // the branding the pages were rendered with
+	index, secret, errorPage httpx.LocalizedTemplate
+	bundle                   *i18n.Bundle
+	brand                    *brand.Brand // the branding the pages were rendered with
 }
 
 // pageFiles maps each page template name to its file in the assets FS.
 var pageFiles = []struct{ name, file string }{
 	{"index", "index.tmpl.html"},
-	{"about", "about.tmpl.html"},
 	{"secret", "secret.tmpl.html"},
-	{"manage", "manage.tmpl.html"},
-	{"request", "request.tmpl.html"},
-	{"requestDetail", "request-detail.tmpl.html"},
-	{"reply", "reply.tmpl.html"},
 	{"error", "error.tmpl.html"},
 }
 
@@ -277,8 +272,7 @@ func loadTemplatesFrom(fsys fs.FS, ver string, b *i18n.Bundle, br *brand.Brand) 
 		}
 	}
 	return &templates{
-		index: parsed["index"], about: parsed["about"], secret: parsed["secret"], manage: parsed["manage"],
-		request: parsed["request"], requestDetail: parsed["requestDetail"], reply: parsed["reply"],
+		index: parsed["index"], secret: parsed["secret"],
 		errorPage: parsed["error"], bundle: b, brand: br,
 	}, nil
 }

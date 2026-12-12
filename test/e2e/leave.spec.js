@@ -44,7 +44,7 @@ test('going back to a left secret page never shows the text', async ({ page, new
   // Whether the browser restores the page from its cache (pagehide ran) or
   // loads it again (the fragment is gone, so Open is the incomplete-link
   // page), the text is not there.
-  await recipient.goto('/about');
+  await recipient.goto('/');
   await recipient.goBack();
   await expect(recipient.locator('#open-secret, #view-gone').first()).toBeVisible();
   expect(await recipient.locator('body').textContent()).not.toContain('back-button canary');

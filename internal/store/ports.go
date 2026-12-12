@@ -33,58 +33,9 @@ type Index interface {
 	// secrets: Ack returns app.ErrNotFound for them. Returns app.ErrNotFound
 	// otherwise.
 	Ack(ctx context.Context, id, claimHash string) (external bool, err error)
-	// Status returns a live row's creation and expiry times when manageHash
-	// matches. Dead rows are deleted lazily, reported as ErrDeadExternal if
-	// their payload was external. Returns app.ErrNotFound otherwise.
-	Status(ctx context.Context, id, manageHash string, now time.Time) (app.SecretStatus, error)
-	// Revoke deletes a live row when manageHash matches, regardless of any
-	// claim lease, and reports whether its payload was external. Dead rows are
-	// deleted lazily as in Status. Returns app.ErrNotFound otherwise.
-	Revoke(ctx context.Context, id, manageHash string, now time.Time) (external bool, err error)
 	DeleteExpired(ctx context.Context, t time.Time) (expired []ExpiredRecord, err error)
 	// ListExternalIDs returns IDs of secrets whose payloads are stored externally.
 	ListExternalIDs(ctx context.Context) ([]string, error)
-}
-
-// RequestIndex is the optional index extension for secret requests. An open
-// request lives in its own table and never holds ciphertext; filling it moves
-// it into the secrets table as a reply row, which only the request's manage
-// hash can claim.
-type RequestIndex interface {
-	// InsertRequest stores a new open request.
-	InsertRequest(ctx context.Context, row NewRequestRow) error
-	// RequestOpen returns the expiry of a live open request whose fill hash
-	// matches. It is read-only. Returns app.ErrNotFound otherwise.
-	RequestOpen(ctx context.Context, id, fillHash string, now time.Time) (time.Time, error)
-	// FillRequest atomically replaces a live open request whose fill hash
-	// matches with a reply row built from reply (ID, reply flag, manage hash
-	// and timestamps are set here). Returns the reply's expiry, or
-	// app.ErrNotFound if the request is not open.
-	FillRequest(ctx context.Context, id, fillHash string, now time.Time, reply NewRow) (time.Time, error)
-	// RequestStatus reports whether a request is waiting or its reply is
-	// ready, when manageHash matches. It is read-only. Returns
-	// app.ErrNotFound otherwise.
-	RequestStatus(ctx context.Context, id, manageHash string, now time.Time) (app.RequestStatus, error)
-	// ClaimReply behaves like Index.Claim but only for a reply row whose
-	// manage hash matches.
-	ClaimReply(ctx context.Context, id, manageHash, claimHash string, retry bool, now, claimedUntil time.Time, openExternal ExternalOpener) (*IndexResult, error)
-	// AckReply is Ack for a reply row only: it returns app.ErrNotFound for an
-	// ordinary secret.
-	AckReply(ctx context.Context, id, claimHash string) (external bool, err error)
-	// CancelRequest deletes an open request or an unopened reply whose manage
-	// hash matches, and reports whether a reply payload was external. A dead
-	// reply is deleted lazily as in Index.Status.
-	CancelRequest(ctx context.Context, id, manageHash string, now time.Time) (external bool, err error)
-}
-
-// NewRequestRow describes an open request for RequestIndex.InsertRequest.
-type NewRequestRow struct {
-	ID         string
-	FillHash   string        // hex SHA-256 of the fill token
-	ManageHash string        // hex SHA-256 of the requester's manage token
-	TTL        time.Duration // reply lifetime, counted again from the fill
-	CreatedAt  time.Time
-	ExpiresAt  time.Time
 }
 
 // ExternalOpener opens an external payload without consuming or deleting it.

@@ -20,7 +20,6 @@ test('showDecoded renders files with individual and bulk downloads', async (t) =
 
   const files = [file('a.txt', 'AAA'), file('b.bin', 'BB', 'application/octet-stream')];
   view.showDecoded({ message: '', files });
-  assert.equal($('revealed-heading').textContent, 'Here\u2019s 2 files.');
   assert.equal($('message-panel').hidden, true);
   assert.equal($('file-section').hidden, false);
   assert.equal($('download-all').hidden, false);
@@ -69,7 +68,6 @@ test('a single file hides download-all; optional file elements may be absent', (
   const { $, view } = setup(t);
   view.showDecoded({ message: 'm', files: [file('a', 'x')] });
   assert.equal($('download-all').hidden, true);
-  assert.equal($('revealed-heading').textContent, 'Here\u2019s your secret and a file.');
   const s = setup(t, ['download-all', 'file-section']);
   s.view.showDecoded({ message: '', files: [file('a', 'x'), file('b', 'y')] });
   assert.equal(s.$('file-output-list').children.length, 2);

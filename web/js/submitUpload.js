@@ -43,7 +43,7 @@
 
   // upload sends the encrypted secret with a seven-day lifetime.
   //
-  // Returns the server's JSON ({id, expires_at, manage_token}); rejects with a message
+  // Returns the server's JSON ({id, expires_at}); rejects with a message
   // key on a non-success status or malformed response.
   async function upload(encResult, onProgress) {
     const headers = {
@@ -78,16 +78,6 @@
     return `${location.origin}/secret/${id}#v${gc.version}:${gc.exportKeyB64(keyBytes)}`;
   }
 
-  // buildManageURL returns the sender's private manage link, with the manage
-  // token in the fragment so it never reaches server logs via the path.
-  //
-  // Returns '' when id or token is malformed, so the result view can omit
-  // the manage section rather than show a broken link.
-  function buildManageURL(id, token) {
-    // The ID pattern is an anchored fixed-length character class, so it runs in linear time.
-    if (!SECRET_ID_RE.test(String(id)) || !util.isToken(token)) return ''; // nosemgrep
-    return `${location.origin}/manage/${id}#${token}`;
-  }
 
   window.goneUpload = Object.freeze({
     buildPlaintext: buildPlaintext,
@@ -97,6 +87,5 @@
     uploadErrorMessage: xhr.uploadErrorMessage,
     friendlyError: xhr.friendlyError,
     buildShareURL: buildShareURL,
-    buildManageURL: buildManageURL
   });
 })();

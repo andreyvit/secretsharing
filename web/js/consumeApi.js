@@ -15,7 +15,6 @@
     isFetchError: errs.isFetchError,
     isGone: errs.isGone,
     registerEndpoint: endpoint.registerEndpoint,
-    registerReplyEndpoint: endpoint.registerReplyEndpoint,
     fetchWithRetry: fetching.fetchWithRetry,
     decrypt: cryptoApi.decrypt,
     acknowledge: ack.acknowledge

@@ -84,22 +84,6 @@ func (s *recordingService) Claim(context.Context, string, string) (app.ClaimResu
 // Ack implements ServicePort.
 func (s *recordingService) Ack(context.Context, string, string) error { return nil }
 
-// Status implements ServicePort.
-func (s *recordingService) Status(context.Context, string, string) (app.SecretStatus, error) {
-	s.mu.Lock()
-	s.manage++
-	s.mu.Unlock()
-	return app.SecretStatus{}, app.ErrNotFound
-}
-
-// Revoke implements ServicePort.
-func (s *recordingService) Revoke(context.Context, string, string) error {
-	s.mu.Lock()
-	s.manage++
-	s.mu.Unlock()
-	return app.ErrNotFound
-}
-
 // trackingBody reports whether it was read.
 type trackingBody struct {
 	r    io.Reader

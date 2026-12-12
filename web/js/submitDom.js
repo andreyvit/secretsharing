@@ -5,9 +5,7 @@
   if (window.goneSubmitDom) return;
   const util = window.goneUtil;
   const form = document.getElementById('create-secret');
-  // The result panel is only needed by the default (send) target; the reply
-  // page supplies its own window.goneSubmitTarget.
-  const deps = [window.goneEnvelope, window.goneFileSelection, window.goneSizeMeter, window.goneUpload, window.goneSubmitTarget || window.goneResultPanel];
+  const deps = [window.goneEnvelope, window.goneFileSelection, window.goneSizeMeter, window.goneUpload, window.goneResultPanel];
   if (!util || !util.allPresent([form].concat(deps))) return;
 
   function byId(id) {

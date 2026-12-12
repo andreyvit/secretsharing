@@ -1,0 +1,157 @@
+.site .wrap {
+  display: flex;
+  justify-content: flex-end;
+  min-height: 4.25rem;
+}
+.main {
+  align-content: center;
+  padding-block: 1.25rem 2.75rem;
+}
+.view {
+  max-width: 43rem;
+}
+.pane .lead {
+  max-width: 100%;
+}
+.pane h1 {
+  text-wrap: balance;
+}
+.pane h1 {
+  margin-bottom: 1.5rem;
+}
+.pane h1:has(+ .lead) {
+  margin-bottom: 0.65rem;
+}
+#compose .form {
+  gap: 1.1rem;
+}
+.drop {
+  justify-content: flex-start;
+}
+.drop > span {
+  margin-left: auto;
+  font-size: var(--step--1);
+}
+#submit-hint {
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+  text-align: center;
+}
+.foot p {
+  display: block;
+  text-wrap: balance;
+}
+.foot .wrap {
+  display: block;
+  padding-inline: 0;
+}
+.foot p a {
+  display: inline;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: inherit;
+}
+#result .form {
+  gap: 1.1rem;
+}
+#result .linkbox {
+  border: none;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.8rem;
+}
+#result .linkbox .input {
+  grid-column: 1/-1;
+  white-space: normal;
+  border-radius: var(--radius-pane);
+  border: 1px solid var(--well-edge);
+  background: var(--well);
+  box-shadow: inset 0 1px 2px var(--well-shade);
+  font: 0.94rem/1.55 var(--font-mono);
+  width: 100%;
+  overflow-wrap: anywhere;
+  height: auto;
+  resize: none;
+  padding: 1rem;
+}
+#copy-link {
+  grid-column: 1;
+  grid-row: 2;
+  min-height: 3rem;
+}
+#qr-toggle {
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 3rem;
+}
+.another {
+  align-self: center;
+  justify-self: center;
+}
+#message-panel:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 0.95rem 1rem;
+  gap: 1rem;
+}
+#secret-output {
+  padding: 0;
+  min-height: 0;
+  flex: 1 1 10rem;
+  max-width: 100%;
+  font-size: 1rem;
+}
+#file-section .actions:has([hidden]) {
+  display: none;
+}
+.gone-hero .btn {
+  margin-top: 0;
+}
+@media (max-width: 600px) {
+  .main {
+    align-content: start;
+    padding-top: 1.8rem;
+  }
+  .site .wrap {
+    min-height: 3.6rem;
+  }
+  .drop {
+    padding: 0.65rem;
+    gap: 0.4rem;
+  }
+  .drop > span {
+    font-size: 0.77rem;
+  }
+  .foot {
+    padding-inline: 1.25rem;
+  }
+  #message-panel:not([hidden]) {
+    padding: 0.8rem;
+    gap: 0.55rem;
+  }
+  #secret-output {
+    font-size: 0.87rem;
+  }
+  #compose .form {
+    gap: 0.9rem;
+  }
+  .pane .lead {
+    margin-bottom: 1.4rem;
+  }
+}
+
+#message-panel .status:empty {
+  display: none;
+}
+#message-panel .status:not(:empty) {
+  flex-basis: 100%;
+}
+#secret-output {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

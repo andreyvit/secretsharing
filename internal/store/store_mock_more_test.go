@@ -8,32 +8,6 @@ import (
 	"github.com/andreyvit/secretsharing/internal/store"
 )
 
-// Status returns the configured status or error.
-//
-// Parameters:
-//   - ctx: ignored context.
-//   - id: ignored secret id.
-//   - manageHash: ignored manage hash.
-//   - now: ignored current time.
-//
-// Returns: the configured status and status error.
-func (m storeMockIndex) Status(_ context.Context, _, _ string, _ time.Time) (app.SecretStatus, error) {
-	return m.status, m.statusErr
-}
-
-// Revoke returns the configured external flag or error.
-//
-// Parameters:
-//   - ctx: ignored context.
-//   - id: ignored secret id.
-//   - manageHash: ignored manage hash.
-//   - now: ignored current time.
-//
-// Returns: the configured revokeExternal flag and revoke error.
-func (m storeMockIndex) Revoke(_ context.Context, _, _ string, _ time.Time) (bool, error) {
-	return m.revokeExternal, m.revokeErr
-}
-
 // Claim returns the configured claim result or error.
 //
 // Parameters:

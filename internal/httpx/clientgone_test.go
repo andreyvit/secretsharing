@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/andreyvit/secretsharing/internal/app"
-	"github.com/andreyvit/secretsharing/internal/domain"
 	"github.com/andreyvit/secretsharing/internal/httpx"
 )
 
@@ -103,32 +102,4 @@ func TestCreate_ClientGoneWritesNothing(t *testing.T) {
 			})
 		}
 	}
-}
-
-// TestFill_ShortBodyAndClientGone covers the same two cases on the reply path.
-func TestFill_ShortBodyAndClientGone(t *testing.T) {
-	put := func(ctx context.Context, svc *fakeRequests) *httptest.ResponseRecorder {
-		req := httptest.NewRequest(http.MethodPut, "/api/request/"+reqID+"/reply", strings.NewReader("abc")).WithContext(ctx)
-		req.Header.Set("Content-Length", "10")
-		req.Header.Set("X-Gone-Version", "3")
-		req.Header.Set("X-Gone-Nonce", domain.EncodeB64URL(make([]byte, domain.NonceSize)))
-		req.Header.Set(httpx.HeaderFill, "tok")
-		rr := httptest.NewRecorder()
-		h := httpx.New(mockService{}, 1024, nil)
-		h.Requests = svc
-		h.Router().ServeHTTP(rr, req)
-		return rr
-	}
-	logs := captureJSONLogs(t)
-	rr := put(context.Background(), &fakeRequests{err: io.ErrUnexpectedEOF})
-	if rr.Code != http.StatusBadRequest || !strings.Contains(rr.Body.String(), `"short body"`) {
-		t.Fatalf("got %d %s, want 400 short body", rr.Code, rr.Body.String())
-	}
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	rr = put(ctx, &fakeRequests{err: context.Canceled})
-	if rr.Code != 499 || rr.Body.Len() != 0 {
-		t.Fatalf("got %d %q, want a bare 499", rr.Code, rr.Body.String())
-	}
-	assertNoErrorLog(t, logs)
 }

@@ -6,7 +6,6 @@
   const errs = window.goneConsumeApiErrors;
   const util = window.goneUtil;
   const API_PATH = '/api/secret/';
-  const REQUEST_PATH = '/api/request/';
   const SECRET_ID_RE = /^[0-9a-f]{32}$/;
   const api = { endpoint: '', headers: {} };
   const allowedEndpoints = new Set();
@@ -40,14 +39,6 @@
     pin(pinnedURL(API_PATH + id), {});
   }
 
-  // registerReplyEndpoint pins a request reply's claim endpoint
-  // /api/request/{id}/reply; every call also carries the requester's
-  // manage token (docs/protocol.md section 8.6).
-  function registerReplyEndpoint(id, manageToken) {
-    checkID(id);
-    if (!util.isToken(manageToken)) throw errs.FetchError(errs.INVALID_LINK, false);
-    pin(pinnedURL(`${REQUEST_PATH}${id}/reply`), { 'X-Gone-Manage': manageToken });
-  }
 
   function apiFetch(method, headers) {
     const url = api.endpoint;
@@ -55,5 +46,5 @@
     return Promise.reject(errs.FetchError('js.consume.blocked', false));
   }
 
-  window.goneConsumeApiEndpoint = Object.freeze({ registerEndpoint: registerEndpoint, registerReplyEndpoint: registerReplyEndpoint, apiFetch: apiFetch });
+  window.goneConsumeApiEndpoint = Object.freeze({ registerEndpoint: registerEndpoint, apiFetch: apiFetch });
 })();

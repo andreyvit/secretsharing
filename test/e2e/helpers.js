@@ -16,14 +16,11 @@ async function sendSecret(page, opts) {
   await page.locator('#create-secret button[type=submit]').click();
   await expect(page.locator('#result')).toBeVisible();
   const link = await page.locator('#share-link').inputValue();
-  await page.locator('#manage-disclosure summary').click();
-  const manage = await page.locator('#manage-link').inputValue();
-  return { link: link, manage: manage };
+  return {link};
 }
 
-// reveal clicks Show on an opened secret and returns the message text.
+// reveal reads the message text.
 async function reveal(page) {
-  await page.locator('#show-secret').click();
   const out = page.locator('#secret-output');
   await expect(out).toBeVisible();
   return out.textContent();

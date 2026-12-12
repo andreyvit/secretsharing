@@ -19,28 +19,15 @@
       errorBox: byId('consume-error'),
       errorText: byId('consume-error-text'),
       revealedHeading: byId('revealed-heading'),
+      deleted: byId('deleted'),
       ackWarning: byId('ack-warning'),
       messagePanel: byId('message-panel'),
       output: byId('secret-output'),
       copy: byId('copy-secret'),
-      show: byId('show-secret'),
-      showLabel: byId('show-secret') ? byId('show-secret').querySelector('span') : null,
-      cover: byId('secret-cover'),
-      coverDots: byId('secret-cover-dots'),
-      size: byId('secret-size'),
-      alwaysShow: byId('always-show'),
       copyStatus: byId('copy-status'),
       fileSection: byId('file-section'),
       fileList: byId('file-output-list'),
       downloadAll: byId('download-all'),
-      openHint: byId('open-hint'),
-      steps: {
-        waiting: byId('step-waiting'),
-        waitingNote: byId('step-waiting-note'),
-        opened: byId('step-opened'),
-        openedNote: byId('step-opened-note'),
-        goneNote: byId('step-gone-note')
-      }
     };
   }
 

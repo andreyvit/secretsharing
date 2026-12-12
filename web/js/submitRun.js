@@ -10,25 +10,16 @@
   const NO_CRYPTO = 'js.submit.noCrypto';
   const BAD_ID = 'js.upload.badId';
 
-  // sendTarget is the default target: a new secret under a fresh key
-  // (v1), shown in the result panel. A page can
-  // define window.goneSubmitTarget with the same {encrypt, upload, show,
-  // wipe} shape to send the form somewhere else.
-  const sendTarget = {
+  const target = {
     encrypt: function (message, files) { return ctx.uploader.encryptSelection(message, files); },
     upload: function (enc, onProgress) { return ctx.uploader.upload(enc.encResult, onProgress); },
     show: function (json, enc) {
       const shareURL = ctx.uploader.buildShareURL(json.id, enc.keyBytes);
       if (!shareURL) throw new Error(BAD_ID);
-      window.goneResultPanel.show({
-        shareURL: shareURL,
-        manageURL: ctx.uploader.buildManageURL(json.id, json.manage_token),
-        expiresAt: json.expires_at
-      });
+      window.goneResultPanel.show({ shareURL: shareURL });
     },
     wipe: function (enc) { enc.keyBytes.fill(0); }
   };
-  const target = window.goneSubmitTarget || sendTarget;
 
   async function encryptCurrent(message) {
     if (!window.goneUtil.cryptoAvailable()) {

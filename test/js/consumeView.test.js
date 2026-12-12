@@ -88,22 +88,6 @@ test('every helper tolerates a page with no elements', (t) => {
   assert.equal(env.document.title, 'Secret Sharing \u00b7 This secret is gone');
 });
 
-test('headingFor', () => {
-  reset();
-  load('util', 'fileMeta', 'icons', 'consumeView');
-  const f = (n) => Array.from({ length: n }, () => ({}));
-  const cases = [
-    [{ message: 'm', files: [] }, 'Here\u2019s your secret.'],
-    [{ message: 'm', files: f(1) }, 'Here\u2019s your secret and a file.'],
-    [{ message: 'm', files: f(3) }, 'Here\u2019s your secret and 3 files.'],
-    [{ message: '', files: f(1) }, 'Here\u2019s a file.'],
-    [{ message: '', files: f(2) }, 'Here\u2019s 2 files.']
-  ];
-  for (const [d, want] of cases) {
-    const h = window.goneConsumeView.headingFor(d);
-    assert.equal(window.goneI18n.t(h.key, h.args), want);
-  }
-});
 
 test('showDecoded with a message reveals it, titles the page and focuses the heading', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -114,7 +98,6 @@ test('showDecoded with a message reveals it, titles the page and focuses the hea
   assert.equal($('view-revealed').hidden, false);
   assert.equal($('view-gone').hidden, true);
   assert.equal($('download-progress').hidden, true);
-  assert.equal($('revealed-heading').textContent, 'Here\u2019s your secret.');
   assert.equal(env.document.title, 'Secret Sharing \u00b7 Here\u2019s your secret');
   assert.equal(env.document.activeElement, $('revealed-heading'));
   assert.equal($('secret-output').textContent, 'hello');

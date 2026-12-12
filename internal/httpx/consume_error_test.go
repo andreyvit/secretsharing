@@ -24,12 +24,6 @@ func (c consumeService) CreateSecret(_ context.Context, _ io.Reader, _ int64, _ 
 	return app.Created{ID: domain.SecretID("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), ExpiresAt: time.Now().Add(time.Hour)}, nil
 }
 
-func (consumeService) Status(context.Context, string, string) (app.SecretStatus, error) {
-	return app.SecretStatus{}, app.ErrNotFound
-}
-
-func (consumeService) Revoke(context.Context, string, string) error { return app.ErrNotFound }
-
 func (c consumeService) Claim(_ context.Context, _ string, _ string) (app.ClaimResult, error) {
 	if c.claimErr != nil {
 		return app.ClaimResult{}, c.claimErr
