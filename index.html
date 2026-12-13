@@ -12,7 +12,6 @@
 	<symbol id="i-lock" viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 8 0v3" /><rect x="5" y="11" width="14" height="10" rx="2.5" /></symbol>
 	<symbol id="i-clip" viewBox="0 0 24 24"><path d="M16 7v9a4 4 0 0 1-8 0V6a2.5 2.5 0 0 1 5 0v9a1 1 0 0 1-2 0V8" /></symbol>
 	<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M15 9V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h4" /></symbol>
-	<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12c3-5.5 6.5-7 10-7s7 1.5 10 7c-3 5.5-6.5 7-10 7s-7-1.5-10-7z" /><circle cx="12" cy="12" r="3" /></symbol>
 	<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></symbol>
 	<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></symbol>
 	<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9M12 3c-2.5 2.6-3.8 5.6-3.8 9s1.3 6.4 3.8 9" /></symbol>
@@ -50,12 +49,6 @@
     <button id="copyLink" class="btn btn-primary btn-block"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg><span data-t="copyLink"></span></button>
     <a href="/" data-t="another"></a>
   </section>
-  <section id="open" hidden>
-    <p class="eyebrow"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="eyebrow"></span></p>
-    <h1 data-t="sent"></h1>
-    <p class="lead" data-t="reopen"></p>
-    <button id="read" class="btn btn-primary btn-block"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg><span data-t="open"></span></button>
-  </section>
   <section id="revealed" hidden>
     <p class="eyebrow"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span data-t="eyebrow"></span></p>
     <h1 data-t="revealedTitle"></h1>
@@ -71,6 +64,7 @@
     <a class="btn btn-secondary" href="/" data-t="sendOwn"></a>
   </section>
   <p id="status" role="status"></p>
+  <button id="retry" class="btn btn-secondary btn-block" data-t="retry" hidden></button>
   <noscript>Enable JavaScript for browser encryption.</noscript>
 </main>
 <footer><span data-t="footerTagline"></span> <a href="https://github.com/andreyvit/secretsharing" data-t="source"></a></footer>
@@ -88,7 +82,7 @@
     "dropFiles": "10 files · 10 MB total",
     "copy": "Copy",
     "another": "Share another secret",
-    "open": "Open secret",
+    "retry": "Retry",
     "revealedTitle": "Your |secret|",
     "downloadAll": "Download all",
     "goneTitle": "Secret |unavailable|",
@@ -106,13 +100,11 @@
     "encrypting": "Encrypting…",
     "retrieving": "Retrieving…",
     "ready": "Your link is |ready|",
-    "sent": "Someone sent you a |secret|",
     "copyLink": "Copy link",
     "title": "Share a |secret",
     "create": "Create link",
     "expiry": "Anyone with the link can open it until it’s deleted or expires in 7 days.",
     "share": "Anyone with the link can open or delete the secret. It expires in 7 days.",
-    "reopen": "You can reopen it until it’s deleted or expires.",
     "warning": "Deleting the secret disables the link for everyone.",
     "done": "Done, delete this secret",
     "gone": "This secret was deleted or has expired.",
@@ -130,7 +122,7 @@
     "dropFiles": "10 Dateien · 10 MB gesamt",
     "copy": "Kopieren",
     "another": "Weiteres Geheimnis teilen",
-    "open": "Geheimnis öffnen",
+    "retry": "Erneut versuchen",
     "revealedTitle": "Dein |Geheimnis|",
     "downloadAll": "Alle herunterladen",
     "goneTitle": "Geheimnis |nicht verfügbar|",
@@ -148,13 +140,11 @@
     "encrypting": "Wird verschlüsselt…",
     "retrieving": "Wird abgerufen…",
     "ready": "Dein Link ist |bereit|",
-    "sent": "Du hast ein |Geheimnis| erhalten",
     "copyLink": "Link kopieren",
     "title": "Ein |Geheimnis teilen",
     "create": "Link erstellen",
     "expiry": "Jeder mit dem Link kann das Geheimnis öffnen, bis es gelöscht wird oder nach 7 Tagen abläuft.",
     "share": "Jeder mit dem Link kann das Geheimnis öffnen oder löschen. Es läuft in 7 Tagen ab.",
-    "reopen": "Du kannst es erneut öffnen, bis es gelöscht wird oder abläuft.",
     "warning": "Das Löschen deaktiviert den Link für alle.",
     "done": "Fertig, Geheimnis löschen",
     "gone": "Dieses Geheimnis wurde gelöscht oder ist abgelaufen.",
@@ -172,7 +162,7 @@
     "dropFiles": "10 archivos · 10 MB en total",
     "copy": "Copiar",
     "another": "Compartir otro secreto",
-    "open": "Abrir el secreto",
+    "retry": "Reintentar",
     "revealedTitle": "Tu |secreto|",
     "downloadAll": "Descargar todo",
     "goneTitle": "Secreto |no disponible|",
@@ -190,13 +180,11 @@
     "encrypting": "Cifrando…",
     "retrieving": "Recuperando…",
     "ready": "Tu enlace está |listo|",
-    "sent": "Te han enviado un |secreto|",
     "copyLink": "Copiar enlace",
     "title": "Comparte un |secreto",
     "create": "Crear enlace",
     "expiry": "Cualquiera con el enlace puede abrirlo hasta que se elimine o caduque en 7 días.",
     "share": "Cualquiera con el enlace puede abrir o eliminar el secreto. Caduca en 7 días.",
-    "reopen": "Puedes volver a abrirlo hasta que se elimine o caduque.",
     "warning": "Al eliminar el secreto, el enlace deja de funcionar para todos.",
     "done": "Listo, eliminar el secreto",
     "gone": "Este secreto se eliminó o ha caducado.",
@@ -214,7 +202,7 @@
     "dropFiles": "10 fichiers · 10 Mo en tout",
     "copy": "Copier",
     "another": "Partager un autre secret",
-    "open": "Ouvrir le secret",
+    "retry": "Réessayer",
     "revealedTitle": "Votre |secret|",
     "downloadAll": "Tout télécharger",
     "goneTitle": "Secret |indisponible|",
@@ -232,13 +220,11 @@
     "encrypting": "Chiffrement…",
     "retrieving": "Récupération…",
     "ready": "Votre lien est |prêt|",
-    "sent": "Vous avez reçu un |secret|",
     "copyLink": "Copier le lien",
     "title": "Partager un |secret",
     "create": "Créer le lien",
     "expiry": "Toute personne ayant le lien peut l’ouvrir jusqu’à sa suppression ou son expiration dans 7 jours.",
     "share": "Toute personne ayant le lien peut ouvrir ou supprimer le secret. Il expire dans 7 jours.",
-    "reopen": "Vous pouvez le rouvrir jusqu’à sa suppression ou son expiration.",
     "warning": "La suppression désactive le lien pour tout le monde.",
     "done": "Terminé, supprimer le secret",
     "gone": "Ce secret a été supprimé ou a expiré.",
@@ -256,7 +242,7 @@
     "dropFiles": "10 arquivos · 10 MB no total",
     "copy": "Copiar",
     "another": "Compartilhar outro segredo",
-    "open": "Abrir o segredo",
+    "retry": "Tentar novamente",
     "revealedTitle": "Seu |segredo|",
     "downloadAll": "Baixar tudo",
     "goneTitle": "Segredo |indisponível|",
@@ -274,13 +260,11 @@
     "encrypting": "Criptografando…",
     "retrieving": "Buscando…",
     "ready": "Seu link está |pronto|",
-    "sent": "Você recebeu um |segredo|",
     "copyLink": "Copiar link",
     "title": "Compartilhe um |segredo",
     "create": "Criar link",
     "expiry": "Qualquer pessoa com o link pode abrir até que o segredo seja excluído ou expire em 7 dias.",
     "share": "Qualquer pessoa com o link pode abrir ou excluir o segredo. Ele expira em 7 dias.",
-    "reopen": "Você pode reabrir até que ele seja excluído ou expire.",
     "warning": "Excluir o segredo desativa o link para todos.",
     "done": "Pronto, excluir o segredo",
     "gone": "Este segredo foi excluído ou expirou.",

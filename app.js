@@ -242,17 +242,17 @@ $('#all').onclick = async () => {
     await new Promise(resolve => setTimeout(resolve, 400));
   }
 };
-$('#read').onclick = async () => {
+async function openSecret() {
   if (!/^#v1:[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(fragment)) {
     $('#status').textContent = t.badFragment;
     return;
   }
-  $('#read').disabled = true;
+  $('#retry').hidden = true;
   $('#status').textContent = t.retrieving;
   let encrypted;
   try {
     const response = await request('POST');
-    if (!response) return;
+    if (!response || !fragment) return;
     encrypted = new Uint8Array(response);
     const raw = Uint8Array.from(atob(fragment.slice(4).replaceAll('-', '+').replaceAll('_', '/')), (c) =>
       c.charCodeAt(0),
@@ -273,11 +273,12 @@ $('#read').onclick = async () => {
     $('#all').hidden = files.length < 2;
     show('revealed');
   } catch (err) {
+    if (!fragment) return;
+    $('#retry').hidden = !!encrypted;
     $('#status').textContent = encrypted ? t.verify : err.message === t.tooMany ? t.tooMany : t.network;
-  } finally {
-    $('#read').disabled = false;
   }
-};
+}
+$('#retry').onclick = openSecret;
 function clearSecret() {
   fragment = '';
   $('pre').textContent = $('#link').value = '';
@@ -317,14 +318,14 @@ window.addEventListener('hashchange', () => {
 });
 window.addEventListener('pagehide', () => {
   clearSecret();
-  if (recipient) show('open');
-  else {
+  if (recipient) {
+    $('#revealed').hidden = $('#retry').hidden = true;
+    if ($('#gone').hidden) $('#status').textContent = t.badFragment;
+  } else {
     show('compose');
     update();
   }
 });
-show(recipient ? 'open' : 'compose');
-if (!crypto.subtle) {
-  $('#read').disabled = true;
-  $('#status').textContent = t.noCrypto;
-}
+if (!recipient) show('compose');
+if (!crypto.subtle) $('#status').textContent = t.noCrypto;
+else if (recipient) openSecret();
